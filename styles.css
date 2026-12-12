@@ -127,7 +127,7 @@ h3 { font-size: 1.22rem; font-weight: 600; letter-spacing: -.01em; }
 
 /* ---------- Hero (home) ---------- */
 .hero {
-  position: relative; color: var(--text); background: #f8f7f4; overflow: hidden; padding: 170px 0 110px;
+  position: relative; color: var(--text); background: #f8f7f4; overflow: hidden; padding: 128px 0 110px;
 }
 /* paper grain instead of glow blobs */
 .hero::before {
@@ -562,7 +562,7 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
   .nav-toggle.open span:nth-child(2) { opacity: 0; }
   .nav-toggle.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
   .section { padding: 5rem 0; }
-  .hero { padding: 140px 0 70px; }
+  .hero { padding: 112px 0 70px; }
   .page-hero { padding: 140px 0 70px; }
   .cta { padding: 3.5rem 1.6rem; }
 }
