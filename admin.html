@@ -137,13 +137,13 @@
         <input type="search" id="q" placeholder="Search name, email, college, skills or ref…">
         <select id="fRole"><option value="">All roles</option></select>
         <select id="fStatus"><option value="">All statuses</option></select>
-        <select id="fDur"><option value="">Any duration</option><option>1 month</option><option>3 months</option><option>6 months</option></select>
+        
         <button class="btn" id="clear" type="button">Clear</button>
       </div>
       <div class="meta"><span id="shown"></span></div>
       <div class="card">
         <table>
-          <thead><tr><th>Applied</th><th>Candidate</th><th>Role</th><th class="hide-sm">Duration</th><th class="hide-sm">College</th><th>Status</th><th>Resume</th></tr></thead>
+          <thead><tr><th>Applied</th><th>Candidate</th><th>Role</th><th class="hide-sm">College</th><th>Status</th><th>Resume</th></tr></thead>
           <tbody id="rows"></tbody>
         </table>
         <div class="empty" id="emptyApps" hidden>No applications yet. Applications submitted on the Careers page will appear here.</div>
@@ -230,7 +230,6 @@ function renderApps() {
   const list = APPS.filter(a =>
     (!$("#fRole").value || a.role_title === $("#fRole").value) &&
     (!$("#fStatus").value || a.status === $("#fStatus").value) &&
-    (!$("#fDur").value || a.duration === $("#fDur").value) &&
     (!q || [a.name, a.email, a.college, a.skills, a.ref, a.city, a.branch].join(" ").toLowerCase().includes(q)));
   $("#shown").textContent = `Showing ${list.length} of ${APPS.length}`;
   $("#emptyApps").hidden = APPS.length > 0;
@@ -239,14 +238,13 @@ function renderApps() {
       <td><strong>${esc(a.created_at.slice(0, 10))}</strong><small>${esc(a.created_at.slice(11, 16))}</small></td>
       <td><strong>${esc(a.name)}</strong><small>${esc(a.email)}</small></td>
       <td>${esc(a.role_title)}</td>
-      <td class="hide-sm">${esc(a.duration)}</td>
       <td class="hide-sm">${esc(a.college)}<br><small>${esc(a.degree)} · ${esc(a.grad_year)}</small></td>
       <td><span class="pill s-${esc(a.status)}">${esc(a.status)}</span></td>
       <td><a class="btn" href="/admin/resume/${a.id}" onclick="event.stopPropagation()">⇩ CV</a></td>
     </tr>`).join("");
 }
-["#q", "#fRole", "#fStatus", "#fDur"].forEach(s => $(s).addEventListener("input", renderApps));
-$("#clear").addEventListener("click", () => { $("#q").value = $("#fRole").value = $("#fStatus").value = $("#fDur").value = ""; renderApps(); });
+["#q", "#fRole", "#fStatus"].forEach(s => $(s).addEventListener("input", renderApps));
+$("#clear").addEventListener("click", () => { $("#q").value = $("#fRole").value = $("#fStatus").value = ""; renderApps(); });
 $("#rows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) openApp(+tr.dataset.id); });
 
 function openApp(id) {
@@ -268,11 +266,11 @@ function openApp(id) {
     <div class="grid">${f("Email", a.email)}${f("Phone", a.phone)}${f("City", a.city)}${f("Heard via", a.source)}</div>
     <h3 class="sec">Education</h3>
     <div class="grid">${f("College", a.college)}${f("Degree", a.degree)}${f("Branch", a.branch)}${f("Graduation", a.grad_year)}${f("CGPA / %", a.score)}</div>
-    <h3 class="sec">Internship</h3>
-    <div class="grid">${f("Role", a.role_title)}${f("Duration", a.duration)}${f("Available from", a.start_date)}${f("Work mode", a.mode)}</div>
+    <h3 class="sec">Role</h3>
+    <div class="grid">${f("Role", a.role_title)}${f("Available from", a.start_date)}${f("Work mode", a.mode)}</div>
     <h3 class="sec">Profile</h3>
     <div class="grid">${link("LinkedIn", a.linkedin)}${link("GitHub / Portfolio", a.portfolio)}${f("Skills", a.skills)}${f("Resume file", a.resume_original)}</div>
-    <h3 class="sec">Why this internship</h3>
+    <h3 class="sec">Motivation</h3>
     <div class="why">${esc(a.why)}</div>
     <h3 class="sec">Internal notes</h3>
     <textarea id="dNotes" placeholder="Add notes for your team (only visible in admin)">${esc(a.notes)}</textarea>

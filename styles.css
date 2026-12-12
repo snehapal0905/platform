@@ -432,15 +432,12 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
    Careers page
    ========================================================= */
 .page-hero { position: relative; color: #bdb9b0; background: var(--dark); padding: 150px 0 80px; overflow: hidden; }
-.page-hero__inner { position: relative; z-index: 2; display: grid; grid-template-columns: 1.35fr .65fr; gap: 5rem; align-items: end; }
+.page-hero__inner { position: relative; z-index: 2; display: grid; grid-template-columns: minmax(0, 760px); }
 .page-hero h1 { font-size: clamp(2.4rem, 4.6vw, 4rem); color: #fff; }
 .page-hero .grad-text { color: var(--lime); background: none; padding: 0; }
 .page-hero__lead { font-size: 1.12rem; margin: 1.4rem 0 2.2rem; max-width: 560px; }
 .crumbs { font-size: .88rem; color: #8a867d; margin-bottom: 2.2rem; }
 .crumbs a:hover { color: #fff; }
-.hero-facts { border-left: 1px solid rgba(255, 255, 255, .14); padding-left: 2.2rem; display: grid; gap: 1.4rem; }
-.hero-facts dt { font-size: .74rem; text-transform: uppercase; letter-spacing: .14em; color: #8a867d; }
-.hero-facts dd { color: #fff; font: 500 1.15rem/1.4 "Space Grotesk", sans-serif; margin-top: .2rem; }
 
 /* programme overview (editorial) */
 .program__inner { display: grid; grid-template-columns: .95fr 1.05fr; gap: 5rem; align-items: center; }
@@ -451,8 +448,7 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .btn--square:hover { background: var(--ink); color: #fff; }
 @media (max-width: 900px) {
   .page-hero__inner, .program__inner { grid-template-columns: 1fr; gap: 2.8rem; }
-  .hero-facts { grid-template-columns: 1fr 1fr; border-left: 0; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 1.8rem; }
-}
+  }
 
 .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
 .life__item { padding: 1.8rem; border-radius: 22px; background: #fff; border: 1px solid var(--line); transition: .35s var(--ease); }
@@ -461,7 +457,7 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .life__item i svg { width: 24px; height: 24px; }
 .life__item p { font-size: .92rem; color: var(--muted); margin-top: .4rem; }
 
-.jobs-bar { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: .8rem; background: #fff; padding: .8rem; border-radius: 22px; box-shadow: var(--shadow); border: 1px solid var(--line); margin-bottom: 1.6rem; }
+.jobs-bar { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: .8rem; background: #fff; padding: .8rem; border-radius: 22px; box-shadow: var(--shadow); border: 1px solid var(--line); margin-bottom: 1.6rem; }
 .search { position: relative; }
 .search input { padding-left: 2.6rem; }
 .search::before { content: "⌕"; position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); font-size: 1.2rem; color: var(--muted); }

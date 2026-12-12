@@ -108,7 +108,7 @@ def clean(value, limit=300):
 
 # ---------------------------------------------------------------- public API
 APPLY_REQUIRED = ["name", "email", "phone", "city", "college", "degree", "branch",
-                  "gradYear", "role", "duration", "startDate", "mode", "skills", "why"]
+                  "gradYear", "role", "startDate", "mode", "skills", "why"]
 
 
 @app.post("/api/apply")
