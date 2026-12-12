@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenithal Labs | Industry Internship Programs</title>
+  <meta name="description" content="Industry-style virtual internship programs for engineering, commerce and management students. 1, 3 and 6 month tracks with real project tasks, mentor reviews and verifiable certificates.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- ===== Header ===== -->
+  <header class="header" id="top">
+    <div class="container header__inner">
+      <a href="#top" class="brand" aria-label="Zenithal Labs home">
+        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#6d5cff"/>
+              <stop offset="1" stop-color="#00c2a8"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 3 L37 33 H3 Z" fill="url(#g1)"/>
+          <path d="M20 14 L28 28 H12 Z" fill="#fff" opacity=".9"/>
+        </svg>
+        <span class="brand__name">Zenithal<span class="brand__sub">Labs</span></span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="#domains">Domains</a>
+        <a href="#programs">Programs</a>
+        <a href="#how">How it works</a>
+        <a href="#verify">Verify certificate</a>
+        <a href="#faq">FAQ</a>
+        <a href="#apply" class="btn btn--primary btn--sm">Apply now</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Hero ===== -->
+    <section class="hero">
+      <div class="hero__bg" aria-hidden="true"></div>
+      <div class="container hero__inner">
+        <div class="hero__copy">
+          <p class="eyebrow">Virtual Internship Programs · 2026–27 intake open</p>
+          <h1>Build real industry experience <span class="grad">before your first job.</span></h1>
+          <p class="lead">Work on industry-style projects in engineering, commerce and management. Get weekly tasks, reviews from mentors and a certificate anyone can verify online.</p>
+          <div class="hero__cta">
+            <a href="#apply" class="btn btn--primary">Start your internship</a>
+            <a href="#programs" class="btn btn--ghost">View programs →</a>
+          </div>
+          <ul class="hero__points">
+            <li>Offer letter on enrolment</li>
+            <li>1, 3 or 6 month tracks</li>
+            <li>Verifiable certificate</li>
+          </ul>
+        </div>
+
+        <div class="hero__visual" aria-hidden="true">
+          <div class="card-float card-float--main">
+            <div class="cf__head">
+              <span class="dot dot--g"></span><span class="dot dot--y"></span><span class="dot dot--r"></span>
+              <span class="cf__title">Week 3 · Task board</span>
+            </div>
+            <div class="cf__task done"><span class="chk">✓</span> Build REST API for orders module</div>
+            <div class="cf__task done"><span class="chk">✓</span> Write unit tests (80% coverage)</div>
+            <div class="cf__task active"><span class="chk"></span> Deploy service to cloud</div>
+            <div class="cf__task"><span class="chk"></span> Mentor review &amp; demo</div>
+            <div class="cf__progress"><span style="width:62%"></span></div>
+            <div class="cf__meta">Progress 62% · Mentor feedback in 24h</div>
+          </div>
+          <div class="card-float card-float--cert">
+            <div class="cert__badge">✦</div>
+            <div>
+              <div class="cert__t">Certificate issued</div>
+              <div class="cert__id">ID: ZL-2026-04817</div>
+            </div>
+          </div>
+          <div class="card-float card-float--mentor">
+            <div class="avatar">M</div>
+            <div>
+              <div class="cert__t">Mentor review</div>
+              <div class="cert__id">“Clean structure. Add caching next.”</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Highlights strip ===== -->
+    <section class="strip">
+      <div class="container strip__grid">
+        <div><strong>20+</strong><span>Internship domains</span></div>
+        <div><strong>3</strong><span>Program durations</span></div>
+        <div><strong>Weekly</strong><span>Real-world tasks</span></div>
+        <div><strong>1:1</strong><span>Mentor task reviews</span></div>
+      </div>
+    </section>
+
+    <!-- ===== Domains ===== -->
+    <section class="section" id="domains">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Internship domains</p>
+          <h2>One platform for every stream</h2>
+          <p class="muted">Whether you study engineering, commerce or management, pick the role you want to build experience in.</p>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button class="tab is-active" data-tab="eng" role="tab">Engineering &amp; Tech</button>
+          <button class="tab" data-tab="com" role="tab">Commerce &amp; Finance</button>
+          <button class="tab" data-tab="mgmt" role="tab">Management &amp; Creative</button>
+        </div>
+
+        <div class="domain-grid is-active" data-panel="eng">
+          <article class="domain"><div class="domain__ic">&lt;/&gt;</div><h3>Full Stack Development</h3><p>React, Node.js, REST APIs, databases and deployment.</p></article>
+          <article class="domain"><div class="domain__ic">◈</div><h3>Data Science &amp; Analytics</h3><p>Python, SQL, dashboards and building predictive models.</p></article>
+          <article class="domain"><div class="domain__ic">✦</div><h3>AI &amp; Machine Learning</h3><p>ML pipelines, NLP, computer vision and LLM apps.</p></article>
+          <article class="domain"><div class="domain__ic">☁</div><h3>Cloud &amp; DevOps</h3><p>AWS/Azure basics, Docker, CI/CD and monitoring.</p></article>
+          <article class="domain"><div class="domain__ic">⛨</div><h3>Cybersecurity</h3><p>Network security, vulnerability assessment and secure coding.</p></article>
+          <article class="domain"><div class="domain__ic">▣</div><h3>App Development</h3><p>Android, Flutter and cross-platform mobile apps.</p></article>
+          <article class="domain"><div class="domain__ic">⚙</div><h3>Mechanical &amp; CAD</h3><p>CAD modelling, design analysis and manufacturing workflows.</p></article>
+          <article class="domain"><div class="domain__ic">⌁</div><h3>Electronics &amp; IoT</h3><p>Embedded systems, sensors and IoT prototypes.</p></article>
+        </div>
+
+        <div class="domain-grid" data-panel="com">
+          <article class="domain"><div class="domain__ic">↗</div><h3>Finance &amp; Investment</h3><p>Financial statements, valuation and equity research.</p></article>
+          <article class="domain"><div class="domain__ic">≡</div><h3>Accounting &amp; Taxation</h3><p>Bookkeeping, GST filing workflows and Tally/Excel.</p></article>
+          <article class="domain"><div class="domain__ic">◔</div><h3>Business Analytics</h3><p>Excel, Power BI and turning data into business decisions.</p></article>
+          <article class="domain"><div class="domain__ic">⇄</div><h3>Banking &amp; Operations</h3><p>Banking processes, KYC, compliance and operations.</p></article>
+          <article class="domain"><div class="domain__ic">▤</div><h3>Stock Market &amp; Trading</h3><p>Market analysis, portfolio basics and risk management.</p></article>
+          <article class="domain"><div class="domain__ic">⊞</div><h3>Supply Chain</h3><p>Inventory, procurement and logistics planning.</p></article>
+        </div>
+
+        <div class="domain-grid" data-panel="mgmt">
+          <article class="domain"><div class="domain__ic">➚</div><h3>Digital Marketing</h3><p>SEO, social media, performance ads and campaign plans.</p></article>
+          <article class="domain"><div class="domain__ic">☺</div><h3>Human Resources</h3><p>Recruitment, onboarding, HR policies and people analytics.</p></article>
+          <article class="domain"><div class="domain__ic">◎</div><h3>Business Development</h3><p>Market research, sales strategy and client pitching.</p></article>
+          <article class="domain"><div class="domain__ic">◧</div><h3>UI/UX Design</h3><p>User research, wireframes and Figma prototypes.</p></article>
+          <article class="domain"><div class="domain__ic">✎</div><h3>Content &amp; Communication</h3><p>Content strategy, copywriting and brand communication.</p></article>
+          <article class="domain"><div class="domain__ic">▦</div><h3>Product Management</h3><p>Product roadmaps, PRDs, user stories and metrics.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Programs ===== -->
+    <section class="section section--tint" id="programs">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">Programs</p>
+          <h2>Choose your internship track</h2>
+          <p class="muted">Every track comes with an offer letter, weekly industry tasks, mentor reviews and a verifiable certificate.</p>
+        </div>
+
+        <div class="plans">
+          <article class="plan">
+            <p class="plan__tag">Starter</p>
+            <h3>1 Month</h3>
+            <p class="plan__price">4 weeks <span>· 8–10 hrs/week</span></p>
+            <p class="plan__desc">For first-year and second-year students who want a strong start.</p>
+            <ul class="plan__list">
+              <li>4 weekly industry tasks</li>
+              <li>Offer letter on enrolment</li>
+              <li>Mentor review on every task</li>
+              <li>Completion certificate</li>
+            </ul>
+            <a href="#apply" class="btn btn--outline btn--block" data-plan="1 Month">Apply for 1 month</a>
+          </article>
+
+          <article class="plan plan--featured">
+            <p class="plan__badge">Most popular</p>
+            <p class="plan__tag">Professional</p>
+            <h3>3 Months</h3>
+            <p class="plan__price">12 weeks <span>· 8–10 hrs/week</span></p>
+            <p class="plan__desc">The standard industry internship, with a portfolio project at the end.</p>
+            <ul class="plan__list">
+              <li>12 weekly industry tasks</li>
+              <li>Offer letter on enrolment</li>
+              <li>1 capstone portfolio project</li>
+              <li>Mentor reviews + live doubt sessions</li>
+              <li>Certificate + letter of recommendation*</li>
+            </ul>
+            <a href="#apply" class="btn btn--primary btn--block" data-plan="3 Months">Apply for 3 months</a>
+          </article>
+
+          <article class="plan">
+            <p class="plan__tag">Advanced</p>
+            <h3>6 Months</h3>
+            <p class="plan__price">24 weeks <span>· 10–12 hrs/week</span></p>
+            <p class="plan__desc">For final-year students who want deep, job-ready experience.</p>
+            <ul class="plan__list">
+              <li>24 weekly industry tasks</li>
+              <li>Offer letter on enrolment</li>
+              <li>2 capstone projects</li>
+              <li>Resume &amp; mock interview sessions</li>
+              <li>Certificate + letter of recommendation*</li>
+            </ul>
+            <a href="#apply" class="btn btn--outline btn--block" data-plan="6 Months">Apply for 6 months</a>
+          </article>
+        </div>
+        <p class="fine">*Letter of recommendation is issued based on performance evaluation.</p>
+      </div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section__head">
+          <p class="eyebrow">How it works</p>
+          <h2>From application to certificate in 6 steps</h2>
+        </div>
+        <ol class="steps">
+          <li><span class="steps__n">01</span><h3>Apply</h3><p>Choose your domain and duration, then fill in a short application.</p></li>
+          <li><span class="steps__n">02</span><h3>Offer letter</h3><p>Receive your internship offer letter by email.</p></li>
+          <li><span class="steps__n">03</span><h3>Onboarding</h3><p>Join your cohort, meet your mentor and get your first project brief.</p></li>
+          <li><span class="steps__n">04</span><h3>Work on tasks</h3><p>Get one industry-style task every week, with clear deliverables.</p></li>
+          <li><span class="steps__n">05</span><h3>Mentor review</h3><p>Submit your work and get feedback to improve it.</p></li>
+          <li><span class="steps__n">06</span><h3>Certificate</h3><p>Complete all tasks to get a certificate with a unique verification ID.</p></li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ===== Why us ===== -->
+    <section class="section section--dark">
+      <div class="container why">
+        <div class="why__copy">
+          <p class="eyebrow eyebrow--light">Why Zenithal Labs</p>
+          <h2>Built the way real teams work</h2>
+          <p>Our tasks follow real workplace workflows, with briefs, deadlines, reviews and revisions. You finish with work you can show recruiters, not only a certificate.</p>
+          <a href="#apply" class="btn btn--light">Apply now</a>
+        </div>
+        <div class="why__grid">
+          <div class="why__item"><h3>Industry-style tasks</h3><p>Tasks are designed around real roles: features, reports, audits and campaigns.</p></div>
+          <div class="why__item"><h3>Portfolio you own</h3><p>Every deliverable goes into your GitHub, Drive or portfolio.</p></div>
+          <div class="why__item"><h3>Verifiable credentials</h3><p>Recruiters can check your certificate ID on our website in seconds.</p></div>
+          <div class="why__item"><h3>Flexible &amp; remote</h3><p>Work from anywhere, alongside college, at your own weekly pace.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Verify ===== -->
+    <section class="section" id="verify">
+      <div class="container verify">
+        <div>
+          <p class="eyebrow">Certificate verification</p>
+          <h2>Verify a certificate</h2>
+          <p class="muted">Enter the certificate ID printed on the certificate (for example, ZL-2026-04817).</p>
+        </div>
+        <form class="verify__form" id="verifyForm" novalidate>
+          <input type="text" id="certId" placeholder="Enter certificate ID" aria-label="Certificate ID" autocomplete="off">
+          <button type="submit" class="btn btn--primary">Verify</button>
+          <p class="verify__result" id="verifyResult" role="status"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== FAQ ===== -->
+    <section class="section section--tint" id="faq">
+      <div class="container narrow">
+        <div class="section__head">
+          <p class="eyebrow">FAQ</p>
+          <h2>Frequently asked questions</h2>
+        </div>
+        <details class="faq"><summary>Is this a remote internship?</summary><p>Yes. All programs are virtual. You receive tasks and submit work online, and mentor reviews happen online too.</p></details>
+        <details class="faq"><summary>Who can apply?</summary><p>Any college student or recent graduate from engineering, commerce, management, science or arts. Each domain lists the basics you should know.</p></details>
+        <details class="faq"><summary>Do I need prior experience?</summary><p>No. The 1-month track is designed for beginners. Longer tracks expect basic knowledge of your chosen domain, which is listed on each domain page.</p></details>
+        <details class="faq"><summary>When do I get the offer letter and certificate?</summary><p>The offer letter is emailed once your application is accepted. The certificate is issued after you complete all tasks in your track.</p></details>
+        <details class="faq"><summary>Can recruiters verify my certificate?</summary><p>Yes. Every certificate has a unique ID that can be checked in the "Verify certificate" section of this website.</p></details>
+        <details class="faq"><summary>How much time do I need each week?</summary><p>Most students spend 8–12 hours a week on tasks. You can plan the work around your college schedule.</p></details>
+      </div>
+    </section>
+
+    <!-- ===== Apply ===== -->
+    <section class="section" id="apply">
+      <div class="container apply">
+        <div class="apply__copy">
+          <p class="eyebrow">Apply</p>
+          <h2>Start your internship</h2>
+          <p class="muted">Fill in the form. Our team will review it and email your offer letter with the next steps.</p>
+          <ul class="apply__list">
+            <li>Response within 48 hours</li>
+            <li>New batches start every month</li>
+            <li>Dedicated mentor for every cohort</li>
+          </ul>
+        </div>
+
+        <form class="form" id="applyForm" novalidate>
+          <div class="form__row">
+            <label>Full name<input type="text" name="name" required autocomplete="name"></label>
+            <label>Email<input type="email" name="email" required autocomplete="email"></label>
+          </div>
+          <div class="form__row">
+            <label>Phone<input type="tel" name="phone" required pattern="[0-9+\s-]{10,15}" autocomplete="tel"></label>
+            <label>College<input type="text" name="college" required></label>
+          </div>
+          <div class="form__row">
+            <label>Stream
+              <select name="stream" required>
+                <option value="">Select stream</option>
+                <option>Engineering / Technology</option>
+                <option>Commerce / Finance</option>
+                <option>Management (BBA / MBA)</option>
+                <option>Science</option>
+                <option>Arts / Design</option>
+              </select>
+            </label>
+            <label>Internship domain
+              <select name="domain" required>
+                <option value="">Select domain</option>
+                <optgroup label="Engineering & Tech">
+                  <option>Full Stack Development</option><option>Data Science &amp; Analytics</option><option>AI &amp; Machine Learning</option><option>Cloud &amp; DevOps</option><option>Cybersecurity</option><option>App Development</option><option>Mechanical &amp; CAD</option><option>Electronics &amp; IoT</option>
+                </optgroup>
+                <optgroup label="Commerce & Finance">
+                  <option>Finance &amp; Investment</option><option>Accounting &amp; Taxation</option><option>Business Analytics</option><option>Banking &amp; Operations</option><option>Stock Market &amp; Trading</option><option>Supply Chain</option>
+                </optgroup>
+                <optgroup label="Management & Creative">
+                  <option>Digital Marketing</option><option>Human Resources</option><option>Business Development</option><option>UI/UX Design</option><option>Content &amp; Communication</option><option>Product Management</option>
+                </optgroup>
+              </select>
+            </label>
+          </div>
+          <fieldset class="duration">
+            <legend>Duration</legend>
+            <label class="pill"><input type="radio" name="duration" value="1 Month" required><span>1 Month</span></label>
+            <label class="pill"><input type="radio" name="duration" value="3 Months" checked><span>3 Months</span></label>
+            <label class="pill"><input type="radio" name="duration" value="6 Months"><span>6 Months</span></label>
+          </fieldset>
+          <label class="check"><input type="checkbox" name="agree" required> I agree to the terms and privacy policy.</label>
+          <button type="submit" class="btn btn--primary btn--block">Submit application</button>
+          <p class="form__msg" id="formMsg" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="#top" class="brand brand--light">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L37 33 H3 Z" fill="url(#g1)"/><path d="M20 14 L28 28 H12 Z" fill="#0b1026" opacity=".9"/></svg>
+          <span class="brand__name">Zenithal<span class="brand__sub">Labs</span></span>
+        </a>
+        <p class="footer__about">Industry-style virtual internship programs for students across engineering, commerce and management.</p>
+      </div>
+      <div>
+        <h4>Programs</h4>
+        <a href="#programs">1 Month Starter</a>
+        <a href="#programs">3 Month Professional</a>
+        <a href="#programs">6 Month Advanced</a>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <a href="#how">How it works</a>
+        <a href="#verify">Verify certificate</a>
+        <a href="#faq">FAQ</a>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <a href="mailto:hello@example.com">hello@example.com</a>
+        <span>Mumbai, India</span>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span id="year"></span> Zenithal Labs Pvt. Ltd. All rights reserved.</span>
+      <span>CIN: XXXXXXXXXXXX · GSTIN: XXXXXXXXXXXX</span>
+      <span><a href="#">Privacy</a> · <a href="#">Terms</a></span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

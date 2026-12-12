@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zenithal Labs | Technology Solutions &amp; Product Engineering</title>
+  <meta name="description" content="Zenithal Labs is a technology company that builds AI, cloud, data, web and mobile solutions for businesses.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Loader -->
+  <div class="loader" id="loader" aria-hidden="true">
+    <svg class="loader__mark" viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5cff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs><path d="M20 3 L37 33 H3 Z" fill="url(#lg)"/><path d="M20 14 L28 28 H12 Z" fill="#070b1f"/></svg>
+  </div>
+
+  <!-- Header -->
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="Zenithal Labs home">
+        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5cff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs><path d="M20 3 L37 33 H3 Z" fill="url(#bm)"/><path d="M20 14 L28 28 H12 Z" fill="#fff" opacity=".92"/></svg>
+        <span class="brand__name">Zenithal<span class="brand__sub">Labs</span></span>
+      </a>
+
+      <nav class="nav" id="nav">
+        <a href="index.html" class="is-active">Home</a>
+        <div class="nav__drop">
+          <button type="button" aria-haspopup="true">Services</button>
+          <div class="nav__menu">
+            <a href="#services"><i>&lt;/&gt;</i><div><strong>Product Engineering</strong><small>Web platforms &amp; SaaS</small></div></a>
+            <a href="#ai"><i>✦</i><div><strong>AI &amp; Machine Learning</strong><small>GenAI, ML, automation</small></div></a>
+            <a href="#services"><i>☁</i><div><strong>Cloud &amp; DevOps</strong><small>Migration, CI/CD, infra</small></div></a>
+            <a href="#services"><i>◔</i><div><strong>Data &amp; Analytics</strong><small>Pipelines &amp; dashboards</small></div></a>
+            <a href="#services"><i>▣</i><div><strong>Mobile &amp; Web Apps</strong><small>iOS, Android, PWA</small></div></a>
+            <a href="#services"><i>⛨</i><div><strong>Cybersecurity &amp; QA</strong><small>Testing &amp; security audits</small></div></a>
+          </div>
+        </div>
+        <a href="#solutions">Solutions</a>
+        <a href="#industries">Industries</a>
+        <a href="#about">About</a>
+        <a href="careers.html">Careers</a>
+        <a href="#contact" class="btn btn--primary btn--sm">Let's talk</a>
+      </nav>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="hero" id="top">
+      <div class="hero__media" aria-hidden="true">
+        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=2000&q=75" alt="">
+      </div>
+      <div class="hero__grid" aria-hidden="true"></div>
+      <div class="orb orb--1" aria-hidden="true"></div>
+      <div class="orb orb--2" aria-hidden="true"></div>
+
+      <div class="container hero__inner">
+        <div>
+          <p class="eyebrow eyebrow--light reveal">Technology solutions · Product engineering</p>
+          <h1 class="reveal">We engineer<br>
+            <span class="rotator" id="rotator">
+              <span class="is-on">AI products</span>
+              <span>cloud platforms</span>
+              <span>web &amp; mobile apps</span>
+              <span>data systems</span>
+            </span><br>that move business forward.</h1>
+          <p class="hero__lead reveal">Zenithal Labs designs, builds and scales software for growing businesses. Our work spans strategy, design, engineering and support for real-world products.</p>
+          <div class="hero__cta reveal">
+            <a href="#contact" class="btn btn--primary">Start a project <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+            <a href="#services" class="btn btn--glass">Explore services</a>
+          </div>
+          <div class="hero__badges reveal">
+            <div><strong>6</strong><span>Service lines</span></div>
+            <div><strong>40+</strong><span>Technologies</span></div>
+            <div><strong>Agile</strong><span>2-week sprints</span></div>
+          </div>
+        </div>
+
+        <aside class="hero__panel reveal-r" aria-label="Sample project pipeline">
+          <div class="panel__top"><strong>Project pipeline</strong><span class="live">Live</span></div>
+          <div class="pipe"><i>◎</i>Discovery &amp; scope<em class="ok">Done</em></div>
+          <div class="pipe"><i>◧</i>UI/UX design<em class="ok">Done</em></div>
+          <div class="pipe"><i>&lt;/&gt;</i>Sprint 4: API &amp; integrations<em class="run">Running</em></div>
+          <div class="pipe"><i>⛨</i>QA &amp; security review<em class="wait">Queued</em></div>
+          <div class="pipe"><i>☁</i>Cloud deployment<em class="wait">Queued</em></div>
+          <div class="bar"><span></span></div>
+          <div class="panel__foot"><span>Release progress</span><span>72%</span></div>
+        </aside>
+      </div>
+      <a href="#about" class="scroll-cue" aria-label="Scroll down"></a>
+    </section>
+
+    <!-- Tech marquee -->
+    <section class="marquee" aria-label="Technologies we work with">
+      <p class="marquee__label">Technologies we work with</p>
+      <div class="marquee__track" id="marquee">
+        <span>React</span><span>Next.js</span><span>Node.js</span><span>Python</span><span>Java · Spring Boot</span><span>Flutter</span><span>AWS</span><span>Microsoft Azure</span><span>Google Cloud</span><span>Docker</span><span>Kubernetes</span><span>PostgreSQL</span><span>MongoDB</span><span>TensorFlow</span><span>PyTorch</span><span>Power BI</span><span>Figma</span>
+      </div>
+    </section>
+
+    <!-- About -->
+    <section class="section" id="about">
+      <div class="container about">
+        <div class="about__media reveal-l">
+          <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=1100&q=75" alt="Team collaborating around laptops">
+          <img class="img-2" src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=700&q=75" alt="Code on a laptop screen">
+          <div class="about__chip"><b>✓</b><div><strong>End-to-end delivery</strong><small>Strategy → Launch → Support</small></div></div>
+        </div>
+        <div class="about__copy reveal-r">
+          <p class="eyebrow">Who we are</p>
+          <h2>A technology partner built for <span class="grad-text">real-world impact</span></h2>
+          <p>We combine product thinking with strong engineering. Our teams take an idea from first workshop to production release, then keep improving it with data.</p>
+          <p class="muted">Every project runs in short sprints with clear milestones, code reviews and quality checks, so you always know what is shipped and what comes next.</p>
+          <div class="pillars">
+            <div><i>01</i><div><strong>Strategy first</strong><small>Clear scope before code</small></div></div>
+            <div><i>02</i><div><strong>Design-led</strong><small>Research-backed UX</small></div></div>
+            <div><i>03</i><div><strong>Engineering rigor</strong><small>Reviews, tests, CI/CD</small></div></div>
+            <div><i>04</i><div><strong>Long-term support</strong><small>Monitor, scale, improve</small></div></div>
+          </div>
+          <a href="#services" class="link-arrow">See what we do</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="section section--tint" id="services">
+      <div class="container">
+        <div class="sec-head">
+          <div class="reveal">
+            <p class="eyebrow">What we do</p>
+            <h2>Capabilities that deliver results</h2>
+            <p class="muted">Six service lines, one team. We plan, build and run the technology your business depends on.</p>
+          </div>
+          <a href="#contact" class="btn btn--outline reveal">Discuss your project</a>
+        </div>
+
+        <div class="services">
+          <article class="svc reveal" tabindex="0">
+            <img src="https://images.unsplash.com/photo-1461749280684-dccba630e2f6?auto=format&fit=crop&w=900&q=70" alt="">
+            <span class="svc__num">01</span>
+            <h3>Product Engineering</h3>
+            <p>Scalable web platforms, SaaS products and enterprise portals built with modern stacks.</p>
+            <div class="svc__tags"><span>React</span><span>Node.js</span><span>Java</span><span>Microservices</span></div>
+          </article>
+          <article class="svc reveal" tabindex="0">
+            <img src="https://images.unsplash.com/photo-1677442136019-21780ecad995?auto=format&fit=crop&w=900&q=70" alt="">
+            <span class="svc__num">02</span>
+            <h3>AI &amp; Machine Learning</h3>
+            <p>GenAI assistants, predictive models and intelligent automation in your workflows.</p>
+            <div class="svc__tags"><span>LLMs</span><span>RAG</span><span>Computer vision</span><span>MLOps</span></div>
+          </article>
+          <article class="svc reveal" tabindex="0">
+            <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=900&q=70" alt="">
+            <span class="svc__num">03</span>
+            <h3>Cloud &amp; DevOps</h3>
+            <p>Cloud migration, infrastructure as code and CI/CD pipelines for reliable releases.</p>
+            <div class="svc__tags"><span>AWS</span><span>Azure</span><span>Kubernetes</span><span>Terraform</span></div>
+          </article>
+          <article class="svc reveal" tabindex="0">
+            <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=900&q=70" alt="">
+            <span class="svc__num">04</span>
+            <h3>Data &amp; Analytics</h3>
+            <p>Data pipelines, warehouses and dashboards that turn raw data into decisions.</p>
+            <div class="svc__tags"><span>ETL</span><span>Power BI</span><span>SQL</span><span>Forecasting</span></div>
+          </article>
+          <article class="svc reveal" tabindex="0">
+            <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=900&q=70" alt="">
+            <span class="svc__num">05</span>
+            <h3>Mobile &amp; Web Apps</h3>
+            <p>Native and cross-platform apps with clean, fast and accessible user experiences.</p>
+            <div class="svc__tags"><span>Flutter</span><span>Android</span><span>iOS</span><span>PWA</span></div>
+          </article>
+          <article class="svc reveal" tabindex="0">
+            <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=900&q=70" alt="">
+            <span class="svc__num">06</span>
+            <h3>Cybersecurity &amp; QA</h3>
+            <p>Security assessments, automated testing and quality engineering at every release.</p>
+            <div class="svc__tags"><span>VAPT</span><span>Selenium</span><span>API testing</span><span>Audits</span></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI -->
+    <section class="section section--dark" id="ai">
+      <div class="container ai">
+        <div class="ai__copy reveal-l">
+          <p class="eyebrow eyebrow--light">AI at work</p>
+          <h2>Turn AI from a buzzword into <span class="grad-text">business value</span></h2>
+          <p>We build practical AI: assistants that know your data, models that forecast demand and automations that remove repetitive work. Each one is secure, measurable and built to fit how your team already works.</p>
+          <a href="#contact" class="btn btn--white">Explore AI solutions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        </div>
+        <div class="ai__grid">
+          <div class="ai__card reveal"><i>✦</i><h3>Generative AI assistants</h3><p>Chat and search over your own documents and data.</p></div>
+          <div class="ai__card reveal"><i>⚙</i><h3>Agentic workflows</h3><p>AI agents that complete multi-step business tasks.</p></div>
+          <div class="ai__card reveal"><i>◔</i><h3>Predictive analytics</h3><p>Forecast sales, demand and risk with ML models.</p></div>
+          <div class="ai__card reveal"><i>◉</i><h3>Computer vision</h3><p>Detection, inspection and OCR from images and video.</p></div>
+          <div class="ai__card reveal"><i>☺</i><h3>Customer support AI</h3><p>Smart ticket routing and instant answers 24/7.</p></div>
+          <div class="ai__card reveal"><i>⇄</i><h3>Process automation</h3><p>Automate invoices, reports and approvals end to end.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Solutions -->
+    <section class="section" id="solutions">
+      <div class="container">
+        <div class="sec-head">
+          <div class="reveal">
+            <p class="eyebrow">What we build</p>
+            <h2>Solutions for real business problems</h2>
+            <p class="muted">A look at the kinds of products our teams design and deliver.</p>
+          </div>
+        </div>
+
+        <div class="solutions">
+          <article class="sol sol--wide reveal">
+            <div class="sol__img"><img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=1100&q=70" alt="Analytics dashboard on a laptop"></div>
+            <div class="sol__body">
+              <span class="sol__cat">Data &amp; Analytics</span>
+              <h3>Real-time business intelligence dashboards</h3>
+              <p>Unified dashboards that bring sales, finance and operations data into one view, with automated reports and alerts for leadership teams.</p>
+              <div class="sol__stack"><span>Python</span><span>PostgreSQL</span><span>Power BI</span><span>Airflow</span></div>
+            </div>
+          </article>
+          <article class="sol reveal">
+            <div class="sol__img"><img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?auto=format&fit=crop&w=800&q=70" alt="Team reviewing work on a screen"></div>
+            <div class="sol__body">
+              <span class="sol__cat">AI &amp; Automation</span>
+              <h3>AI customer support assistant</h3>
+              <p>A GenAI assistant that answers customer queries from company knowledge and hands off to humans when needed.</p>
+              <div class="sol__stack"><span>LLM</span><span>RAG</span><span>FastAPI</span></div>
+            </div>
+          </article>
+          <article class="sol reveal">
+            <div class="sol__img"><img src="https://images.unsplash.com/photo-1556761175-b413da4baf72?auto=format&fit=crop&w=800&q=70" alt="Business team in a meeting"></div>
+            <div class="sol__body">
+              <span class="sol__cat">Enterprise</span>
+              <h3>ERP &amp; finance automation</h3>
+              <p>Billing, GST-ready invoicing, inventory and approvals connected in a single enterprise workflow.</p>
+              <div class="sol__stack"><span>Java</span><span>Spring Boot</span><span>React</span></div>
+            </div>
+          </article>
+          <article class="sol reveal">
+            <div class="sol__img"><img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=70" alt="Code editor on screen"></div>
+            <div class="sol__body">
+              <span class="sol__cat">Commerce</span>
+              <h3>E-commerce &amp; marketplace platforms</h3>
+              <p>Fast storefronts, seller dashboards, payments integration and order tracking at scale.</p>
+              <div class="sol__stack"><span>Next.js</span><span>Node.js</span><span>MongoDB</span></div>
+            </div>
+          </article>
+          <article class="sol reveal">
+            <div class="sol__img"><img src="https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=800&q=70" alt="Engineer working with technology"></div>
+            <div class="sol__body">
+              <span class="sol__cat">Healthcare</span>
+              <h3>Digital health platforms</h3>
+              <p>Appointment booking, patient records and telemedicine apps built with privacy in mind.</p>
+              <div class="sol__stack"><span>Flutter</span><span>Firebase</span><span>AWS</span></div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Process -->
+    <section class="section section--tint" id="process">
+      <div class="container">
+        <div class="sec-head sec-head--center">
+          <div class="reveal">
+            <p class="eyebrow">How we work</p>
+            <h2>From idea to launch, in four clear stages</h2>
+          </div>
+        </div>
+        <div class="process" id="processLine">
+          <span class="process__line"></span>
+          <div class="step reveal"><div class="step__dot">01</div><h3>Discover</h3><p>Workshops to understand goals, users and constraints, then a clear scope and roadmap.</p></div>
+          <div class="step reveal"><div class="step__dot">02</div><h3>Design</h3><p>User research, wireframes and interactive prototypes validated before development.</p></div>
+          <div class="step reveal"><div class="step__dot">03</div><h3>Build</h3><p>Agile sprints with demos every two weeks, code reviews and automated testing.</p></div>
+          <div class="step reveal"><div class="step__dot">04</div><h3>Launch &amp; scale</h3><p>Secure cloud deployment, monitoring and continuous improvement after go-live.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Industries -->
+    <section class="section" id="industries">
+      <div class="container">
+        <div class="sec-head">
+          <div class="reveal">
+            <p class="eyebrow">Industries</p>
+            <h2>Built for the sectors that run the economy</h2>
+          </div>
+          <p class="muted reveal" style="max-width:420px">Domain knowledge helps us build the right thing faster, with fewer surprises.</p>
+        </div>
+        <div class="industries">
+          <div class="ind reveal"><i>🏦</i>Banking &amp; FinTech</div>
+          <div class="ind reveal"><i>🛒</i>Retail &amp; E-commerce</div>
+          <div class="ind reveal"><i>🩺</i>Healthcare</div>
+          <div class="ind reveal"><i>🎓</i>Education &amp; EdTech</div>
+          <div class="ind reveal"><i>🏭</i>Manufacturing</div>
+          <div class="ind reveal"><i>🚚</i>Logistics</div>
+          <div class="ind reveal"><i>🏢</i>Real Estate</div>
+          <div class="ind reveal"><i>⚡</i>Energy &amp; Utilities</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Numbers -->
+    <section class="section section--dark">
+      <div class="container">
+        <div class="sec-head">
+          <div class="reveal">
+            <p class="eyebrow eyebrow--light">At a glance</p>
+            <h2>Built to deliver at every scale</h2>
+          </div>
+        </div>
+        <div class="numbers">
+          <div class="num reveal"><strong data-count="6">0</strong><span>Service lines under one roof</span></div>
+          <div class="num reveal"><strong data-count="40" data-suffix="+">0</strong><span>Technologies and frameworks</span></div>
+          <div class="num reveal"><strong data-count="8">0</strong><span>Industries we build for</span></div>
+          <div class="num reveal"><strong data-count="2" data-suffix="-week">0</strong><span>Sprint cycles with live demos</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Careers band -->
+    <section class="section" id="careers">
+      <div class="container band">
+        <div class="band__photos reveal-l">
+          <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?auto=format&fit=crop&w=700&q=70" alt="Colleagues discussing a project">
+          <img src="https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=700&q=70" alt="Engineer working on a laptop">
+          <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?auto=format&fit=crop&w=700&q=70" alt="Team planning on a whiteboard">
+          <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=700&q=70" alt="Team working together">
+        </div>
+        <div class="band__copy reveal-r">
+          <p class="eyebrow">Careers</p>
+          <h2>Start your career on <span class="grad-text">real projects</span></h2>
+          <p>We are always looking for curious students and freshers. As an intern, you join a live project team, work on real tasks and learn from experienced engineers and consultants.</p>
+          <ul class="perks">
+            <li>Work on live projects</li>
+            <li>1:1 mentorship</li>
+            <li>1, 3 &amp; 6 month internships</li>
+            <li>Remote &amp; hybrid roles</li>
+            <li>Certificate &amp; recommendation</li>
+            <li>Engineering, data, design &amp; business roles</li>
+          </ul>
+          <a href="careers.html" class="btn btn--primary">View open positions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section" style="padding-top:0">
+      <div class="container">
+        <div class="cta reveal">
+          <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1600&q=60" alt="">
+          <p class="eyebrow eyebrow--light" style="justify-content:center">Let's build together</p>
+          <h2>Have an idea? Let's turn it into a product people love.</h2>
+          <p>Tell us what you're building. We'll get back within one business day with next steps.</p>
+          <div class="hero__cta">
+            <a href="#contact" class="btn btn--white">Start a conversation</a>
+            <a href="careers.html" class="btn btn--glass">Join our team</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section section--tint" id="contact">
+      <div class="container contact">
+        <div class="contact__info reveal-l">
+          <p class="eyebrow">Contact</p>
+          <h2>Let's start a conversation</h2>
+          <p class="muted">Share a few details about your project and our team will reach out.</p>
+          <div class="info-item"><i>✉</i><div><strong>Email</strong><span>hello@example.com</span></div></div>
+          <div class="info-item"><i>☎</i><div><strong>Phone</strong><span>+91 00000 00000</span></div></div>
+          <div class="info-item"><i>⌖</i><div><strong>Office</strong><span>Mumbai, Maharashtra, India</span></div></div>
+        </div>
+
+        <form class="form reveal-r" id="contactForm" novalidate>
+          <h3>Tell us about your project</h3>
+          <p>All fields marked * are required.</p>
+          <div class="row">
+            <label class="field"><span>Full name <em>*</em></span><input name="name" required autocomplete="name"></label>
+            <label class="field"><span>Company</span><input name="company" autocomplete="organization"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Work email <em>*</em></span><input type="email" name="email" required autocomplete="email"></label>
+            <label class="field"><span>Phone</span><input type="tel" name="phone" autocomplete="tel"></label>
+          </div>
+          <label class="field"><span>Service you're interested in <em>*</em></span>
+            <select name="service" required>
+              <option value="">Select a service</option>
+              <option>Product Engineering</option><option>AI &amp; Machine Learning</option><option>Cloud &amp; DevOps</option>
+              <option>Data &amp; Analytics</option><option>Mobile &amp; Web Apps</option><option>Cybersecurity &amp; QA</option><option>Not sure yet</option>
+            </select>
+          </label>
+          <label class="field"><span>Project details <em>*</em></span><textarea name="message" required placeholder="What are you looking to build?"></textarea></label>
+          <button class="btn btn--primary btn--block" type="submit">Send message</button>
+          <p class="form__msg" role="status"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="index.html" class="brand">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L37 33 H3 Z" fill="url(#bm)"/><path d="M20 14 L28 28 H12 Z" fill="#070b1f"/></svg>
+          <span class="brand__name">Zenithal<span class="brand__sub">Labs</span></span>
+        </a>
+        <p class="footer__about">Technology solutions and product engineering for businesses that want to grow with confidence.</p>
+        <div class="socials"><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="X">X</a><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="GitHub">gh</a></div>
+      </div>
+      <div class="footer__col">
+        <h4>Services</h4>
+        <a href="#services">Product Engineering</a><a href="#ai">AI &amp; ML</a><a href="#services">Cloud &amp; DevOps</a><a href="#services">Data &amp; Analytics</a><a href="#services">Mobile &amp; Web</a>
+      </div>
+      <div class="footer__col">
+        <h4>Company</h4>
+        <a href="#about">About us</a><a href="#process">How we work</a><a href="#industries">Industries</a><a href="careers.html">Careers</a><a href="#contact">Contact</a>
+      </div>
+      <div class="footer__col">
+        <h4>Careers</h4>
+        <a href="careers.html#openings">Open positions</a><a href="careers.html#life">Life at Zenithal</a><a href="careers.html#hiring">Hiring process</a>
+      </div>
+      <div class="footer__col">
+        <h4>Stay updated</h4>
+        <p style="margin-bottom:.6rem">Tech insights and openings, once a month.</p>
+        <form class="newsletter" onsubmit="event.preventDefault(); this.innerHTML='<p>Thanks for subscribing!</p>';">
+          <input type="email" placeholder="Your email" required aria-label="Email">
+          <button class="btn btn--primary" type="submit">→</button>
+        </form>
+      </div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span class="year"></span> Zenithal Labs Pvt. Ltd. All rights reserved.</span>
+      <span><a href="#">Privacy policy</a> · <a href="#">Terms of use</a> · <a href="#">Cookies</a></span>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+</body>
+</html>

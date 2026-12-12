@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin | Zenithal Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --navy:#070b1f; --ink:#0f1430; --text:#444b69; --muted:#6d7491; --line:#e5e7f0; --tint:#f5f6fb; --primary:#5b4bff; --accent:#00c2a8; --grad:linear-gradient(100deg,#6d5cff,#3aa0ff 55%,#00c2a8); }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    [hidden] { display:none !important; }
+    body { font-family:Inter,system-ui,sans-serif; color:var(--text); background:var(--tint); font-size:14px; }
+    h1,h2,h3 { font-family:"Plus Jakarta Sans",Inter,sans-serif; color:var(--ink); letter-spacing:-.02em; }
+    button, input, select, textarea { font:inherit; }
+    input, select, textarea { padding:.6rem .8rem; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); width:100%; }
+    input:focus, select:focus, textarea:focus { outline:0; border-color:var(--primary); box-shadow:0 0 0 3px rgba(91,75,255,.12); }
+    .btn { display:inline-flex; align-items:center; gap:.4rem; padding:.6rem 1rem; border-radius:10px; border:1.5px solid var(--line); background:#fff; color:var(--ink); font-weight:600; cursor:pointer; text-decoration:none; white-space:nowrap; }
+    .btn:hover { border-color:var(--primary); color:var(--primary); }
+    .btn--primary { background:var(--primary); border-color:var(--primary); color:#fff; }
+    .btn--primary:hover { background:#4535ea; color:#fff; }
+    .btn--danger { color:#d33; }
+    .btn--danger:hover { border-color:#d33; color:#d33; }
+    .brand { display:flex; align-items:center; gap:.55rem; font-family:"Plus Jakarta Sans"; font-weight:800; font-size:1.1rem; color:inherit; text-decoration:none; }
+    .brand svg { width:30px; height:30px; }
+    .brand small { font-weight:600; opacity:.6; font-family:Inter; font-size:.8rem; margin-left:.3rem; }
+
+    /* login */
+    .login { min-height:100vh; display:grid; place-items:center; background:radial-gradient(800px 500px at 80% 10%,rgba(91,75,255,.35),transparent 60%),var(--navy); }
+    .login form { width:min(380px,92%); background:#fff; border-radius:20px; padding:2.2rem; box-shadow:0 30px 80px rgba(0,0,0,.35); }
+    .login h1 { font-size:1.5rem; margin:1.4rem 0 .3rem; }
+    .login p { color:var(--muted); margin-bottom:1.4rem; }
+    .login .btn { width:100%; justify-content:center; margin-top:1rem; padding:.8rem; }
+    .err { color:#d33; font-weight:600; margin-top:.8rem; min-height:1.2em; }
+
+    /* layout */
+    .top { background:var(--navy); color:#fff; position:sticky; top:0; z-index:20; }
+    .top__in { max-width:1400px; margin:auto; padding:0 1.5rem; height:64px; display:flex; align-items:center; gap:1.5rem; }
+    .tabs { display:flex; gap:.3rem; margin-left:1rem; }
+    .tabs button { background:none; border:0; color:#a6acc9; padding:.5rem .9rem; border-radius:8px; cursor:pointer; font-weight:600; }
+    .tabs button.on { background:rgba(255,255,255,.1); color:#fff; }
+    .tabs b { background:var(--primary); color:#fff; border-radius:99px; padding:0 .45rem; font-size:.72rem; margin-left:.3rem; }
+    .top__r { margin-left:auto; display:flex; gap:.6rem; }
+    .top .btn { background:rgba(255,255,255,.08); border-color:rgba(255,255,255,.15); color:#fff; }
+    .wrap { max-width:1400px; margin:auto; padding:1.6rem 1.5rem 4rem; }
+    .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:1rem; margin-bottom:1.4rem; }
+    .stat { background:#fff; border:1px solid var(--line); border-radius:16px; padding:1.1rem 1.2rem; }
+    .stat small { color:var(--muted); font-weight:600; }
+    .stat strong { display:block; font-family:"Plus Jakarta Sans"; font-size:1.9rem; color:var(--ink); margin-top:.2rem; }
+    .filters { display:grid; grid-template-columns:2fr 1.4fr 1fr 1fr auto; gap:.7rem; margin-bottom:1rem; }
+    .card { background:#fff; border:1px solid var(--line); border-radius:16px; overflow:hidden; }
+    table { width:100%; border-collapse:collapse; }
+    th { text-align:left; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); background:#fafbfe; padding:.8rem 1rem; border-bottom:1px solid var(--line); white-space:nowrap; }
+    td { padding:.85rem 1rem; border-bottom:1px solid var(--line); vertical-align:middle; }
+    tbody tr { cursor:pointer; transition:background .15s; }
+    tbody tr:hover { background:#f8f7ff; }
+    td strong { color:var(--ink); display:block; }
+    td small { color:var(--muted); }
+    .pill { display:inline-block; padding:.22rem .65rem; border-radius:99px; font-size:.75rem; font-weight:700; white-space:nowrap; }
+    .s-New { background:#eef0ff; color:#4535ea; } .s-Reviewed { background:#eef5ff; color:#2364c9; }
+    .s-Shortlisted { background:#fff6e5; color:#b86e00; } .s-Interview { background:#f3e9ff; color:#7b3fd1; }
+    .s-Selected { background:#e3f8f2; color:#0b8a68; } .s-Rejected { background:#fdecec; color:#c53030; }
+    .s-Replied { background:#e3f8f2; color:#0b8a68; } .s-Closed { background:#eee; color:#666; }
+    .empty { padding:3rem; text-align:center; color:var(--muted); }
+    .meta { display:flex; justify-content:space-between; align-items:center; margin:0 0 .8rem; color:var(--muted); }
+
+    /* drawer */
+    .bg { position:fixed; inset:0; background:rgba(7,11,31,.5); opacity:0; visibility:hidden; transition:.25s; z-index:40; }
+    .drawer { position:fixed; top:0; right:0; bottom:0; width:min(640px,100%); background:#fff; z-index:41; transform:translateX(100%); transition:transform .35s cubic-bezier(.2,.7,.2,1); display:flex; flex-direction:column; }
+    .open .bg { opacity:1; visibility:visible; } .open .drawer { transform:none; }
+    .d-head { padding:1.4rem 1.6rem; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; gap:1rem; }
+    .d-head h2 { font-size:1.3rem; }
+    .d-body { padding:1.4rem 1.6rem; overflow-y:auto; flex:1; }
+    .d-actions { display:grid; grid-template-columns:1fr auto auto; gap:.6rem; margin-bottom:1.4rem; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:.7rem 1.2rem; margin-bottom:1.2rem; }
+    .grid div small { display:block; color:var(--muted); font-size:.75rem; font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+    .grid div span { color:var(--ink); word-break:break-word; }
+    .grid a { color:var(--primary); }
+    h3.sec { font-size:.95rem; margin:1.2rem 0 .5rem; }
+    .why { background:var(--tint); border-radius:12px; padding:1rem; white-space:pre-wrap; color:var(--ink); }
+    textarea { min-height:90px; resize:vertical; }
+    .saved { color:#0b8a68; font-weight:600; margin-left:.6rem; }
+    .x { background:var(--tint); border:0; border-radius:10px; width:38px; height:38px; font-size:1.2rem; cursor:pointer; flex-shrink:0; }
+    @media (max-width:1000px){ .stats{grid-template-columns:repeat(2,1fr);} .filters{grid-template-columns:1fr 1fr;} .hide-sm{display:none;} }
+  </style>
+</head>
+<body>
+
+<!-- Login -->
+<section class="login" id="loginView" hidden>
+  <form id="loginForm">
+    <span class="brand" style="color:var(--ink)">
+      <svg viewBox="0 0 40 40"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5cff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs><path d="M20 3 L37 33 H3 Z" fill="url(#g)"/><path d="M20 14 L28 28 H12 Z" fill="#fff"/></svg>
+      Zenithal<small>Admin</small>
+    </span>
+    <h1>Sign in</h1>
+    <p>Enter the admin password to view applications.</p>
+    <input type="password" id="pw" placeholder="Admin password" autocomplete="current-password" required autofocus>
+    <button class="btn btn--primary" type="submit">Sign in</button>
+    <p class="err" id="loginErr"></p>
+  </form>
+</section>
+
+<!-- App -->
+<div id="appView" hidden>
+  <header class="top">
+    <div class="top__in">
+      <a class="brand" href="/">
+        <svg viewBox="0 0 40 40"><defs><linearGradient id="g2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5cff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs><path d="M20 3 L37 33 H3 Z" fill="url(#g2)"/><path d="M20 14 L28 28 H12 Z" fill="#fff"/></svg>
+        Zenithal<small>Admin</small>
+      </a>
+      <nav class="tabs">
+        <button class="on" data-tab="apps">Applications <b id="cApps">0</b></button>
+        <button data-tab="msgs">Messages <b id="cMsgs">0</b></button>
+      </nav>
+      <div class="top__r">
+        <button class="btn" id="refresh" type="button">↻ Refresh</button>
+        <a class="btn" href="/admin/export/applications.csv">⇩ Export CSV</a>
+        <button class="btn" id="logout" type="button">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Applications -->
+    <section id="tab-apps">
+      <div class="stats">
+        <div class="stat"><small>Total applications</small><strong id="sTotal">0</strong></div>
+        <div class="stat"><small>New (unreviewed)</small><strong id="sNew">0</strong></div>
+        <div class="stat"><small>Shortlisted / Interview</small><strong id="sShort">0</strong></div>
+        <div class="stat"><small>Selected</small><strong id="sSel">0</strong></div>
+        <div class="stat"><small>Last 7 days</small><strong id="sWeek">0</strong></div>
+      </div>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search name, email, college, skills or ref…">
+        <select id="fRole"><option value="">All roles</option></select>
+        <select id="fStatus"><option value="">All statuses</option></select>
+        <select id="fDur"><option value="">Any duration</option><option>1 month</option><option>3 months</option><option>6 months</option></select>
+        <button class="btn" id="clear" type="button">Clear</button>
+      </div>
+      <div class="meta"><span id="shown"></span></div>
+      <div class="card">
+        <table>
+          <thead><tr><th>Applied</th><th>Candidate</th><th>Role</th><th class="hide-sm">Duration</th><th class="hide-sm">College</th><th>Status</th><th>Resume</th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+        <div class="empty" id="emptyApps" hidden>No applications yet. Applications submitted on the Careers page will appear here.</div>
+      </div>
+    </section>
+
+    <!-- Messages -->
+    <section id="tab-msgs" hidden>
+      <div class="card">
+        <table>
+          <thead><tr><th>Received</th><th>From</th><th>Service</th><th>Message</th><th>Status</th></tr></thead>
+          <tbody id="msgRows"></tbody>
+        </table>
+        <div class="empty" id="emptyMsgs" hidden>No contact messages yet.</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail drawer -->
+  <div id="dWrap">
+    <div class="bg" id="dBg"></div>
+    <aside class="drawer" role="dialog" aria-modal="true">
+      <div class="d-head">
+        <div><small id="dRef" style="color:var(--muted);font-weight:700"></small><h2 id="dName"></h2><small id="dRole" style="color:var(--primary);font-weight:600"></small></div>
+        <button class="x" id="dClose" aria-label="Close">×</button>
+      </div>
+      <div class="d-body" id="dBody"></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
+let APPS = [], MSGS = [], STATUSES = [];
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts });
+  if (res.status === 401) { showLogin(); throw new Error("auth"); }
+  return res.json();
+}
+
+function showLogin() { $("#appView").hidden = true; $("#loginView").hidden = false; $("#pw").focus(); }
+function showApp() { $("#loginView").hidden = true; $("#appView").hidden = false; load(); }
+
+$("#loginForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const res = await fetch("/admin/api/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: $("#pw").value }) });
+  if (res.ok) { $("#pw").value = ""; $("#loginErr").textContent = ""; showApp(); }
+  else $("#loginErr").textContent = "Wrong password. Please try again.";
+});
+$("#logout").addEventListener("click", async () => { await fetch("/admin/api/logout", { method: "POST" }); showLogin(); });
+$("#refresh").addEventListener("click", load);
+
+// Tabs
+document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
+  $("#tab-apps").hidden = b.dataset.tab !== "apps";
+  $("#tab-msgs").hidden = b.dataset.tab !== "msgs";
+}));
+
+async function load() {
+  const [a, m] = await Promise.all([api("/admin/api/applications"), api("/admin/api/contacts")]);
+  APPS = a.items; STATUSES = a.statuses; MSGS = m.items;
+  const roles = [...new Set(APPS.map(x => x.role_title))].sort();
+  const keep = $("#fRole").value, keepS = $("#fStatus").value;
+  $("#fRole").innerHTML = `<option value="">All roles</option>` + roles.map(r => `<option>${esc(r)}</option>`).join("");
+  $("#fStatus").innerHTML = `<option value="">All statuses</option>` + STATUSES.map(s => `<option>${s}</option>`).join("");
+  $("#fRole").value = keep; $("#fStatus").value = keepS;
+  renderApps(); renderMsgs();
+}
+
+function renderApps() {
+  const weekAgo = Date.now() - 7 * 864e5;
+  $("#cApps").textContent = APPS.length;
+  $("#sTotal").textContent = APPS.length;
+  $("#sNew").textContent = APPS.filter(a => a.status === "New").length;
+  $("#sShort").textContent = APPS.filter(a => a.status === "Shortlisted" || a.status === "Interview").length;
+  $("#sSel").textContent = APPS.filter(a => a.status === "Selected").length;
+  $("#sWeek").textContent = APPS.filter(a => new Date(a.created_at.replace(" ", "T")) > weekAgo).length;
+
+  const q = $("#q").value.trim().toLowerCase();
+  const list = APPS.filter(a =>
+    (!$("#fRole").value || a.role_title === $("#fRole").value) &&
+    (!$("#fStatus").value || a.status === $("#fStatus").value) &&
+    (!$("#fDur").value || a.duration === $("#fDur").value) &&
+    (!q || [a.name, a.email, a.college, a.skills, a.ref, a.city, a.branch].join(" ").toLowerCase().includes(q)));
+  $("#shown").textContent = `Showing ${list.length} of ${APPS.length}`;
+  $("#emptyApps").hidden = APPS.length > 0;
+  $("#rows").innerHTML = list.map(a => `
+    <tr data-id="${a.id}">
+      <td><strong>${esc(a.created_at.slice(0, 10))}</strong><small>${esc(a.created_at.slice(11, 16))}</small></td>
+      <td><strong>${esc(a.name)}</strong><small>${esc(a.email)}</small></td>
+      <td>${esc(a.role_title)}</td>
+      <td class="hide-sm">${esc(a.duration)}</td>
+      <td class="hide-sm">${esc(a.college)}<br><small>${esc(a.degree)} · ${esc(a.grad_year)}</small></td>
+      <td><span class="pill s-${esc(a.status)}">${esc(a.status)}</span></td>
+      <td><a class="btn" href="/admin/resume/${a.id}" onclick="event.stopPropagation()">⇩ CV</a></td>
+    </tr>`).join("");
+}
+["#q", "#fRole", "#fStatus", "#fDur"].forEach(s => $(s).addEventListener("input", renderApps));
+$("#clear").addEventListener("click", () => { $("#q").value = $("#fRole").value = $("#fStatus").value = $("#fDur").value = ""; renderApps(); });
+$("#rows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) openApp(+tr.dataset.id); });
+
+function openApp(id) {
+  const a = APPS.find(x => x.id === id);
+  if (!a) return;
+  $("#dRef").textContent = `${a.ref} · applied ${a.created_at}`;
+  $("#dName").textContent = a.name;
+  $("#dRole").textContent = a.role_title;
+  const isPdf = /\.pdf$/i.test(a.resume_original || "");
+  const f = (label, val) => `<div><small>${label}</small><span>${esc(val) || "—"}</span></div>`;
+  const link = (label, url) => `<div><small>${label}</small><span>${safeUrl(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(url)}</a>` : "—"}</span></div>`;
+  $("#dBody").innerHTML = `
+    <div class="d-actions">
+      <select id="dStatus">${STATUSES.map(s => `<option ${s === a.status ? "selected" : ""}>${s}</option>`).join("")}</select>
+      ${isPdf ? `<a class="btn" href="/admin/resume/${a.id}?view=1" target="_blank">👁 View CV</a>` : ""}
+      <a class="btn btn--primary" href="/admin/resume/${a.id}">⇩ Download CV</a>
+    </div>
+    <h3 class="sec">Contact</h3>
+    <div class="grid">${f("Email", a.email)}${f("Phone", a.phone)}${f("City", a.city)}${f("Heard via", a.source)}</div>
+    <h3 class="sec">Education</h3>
+    <div class="grid">${f("College", a.college)}${f("Degree", a.degree)}${f("Branch", a.branch)}${f("Graduation", a.grad_year)}${f("CGPA / %", a.score)}</div>
+    <h3 class="sec">Internship</h3>
+    <div class="grid">${f("Role", a.role_title)}${f("Duration", a.duration)}${f("Available from", a.start_date)}${f("Work mode", a.mode)}</div>
+    <h3 class="sec">Profile</h3>
+    <div class="grid">${link("LinkedIn", a.linkedin)}${link("GitHub / Portfolio", a.portfolio)}${f("Skills", a.skills)}${f("Resume file", a.resume_original)}</div>
+    <h3 class="sec">Why this internship</h3>
+    <div class="why">${esc(a.why)}</div>
+    <h3 class="sec">Internal notes</h3>
+    <textarea id="dNotes" placeholder="Add notes for your team (only visible in admin)">${esc(a.notes)}</textarea>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:.8rem">
+      <div><button class="btn btn--primary" id="dSave" type="button">Save notes</button><span class="saved" id="dSaved"></span></div>
+      <button class="btn btn--danger" id="dDelete" type="button">Delete application</button>
+    </div>`;
+  $("#dStatus").addEventListener("change", async e => {
+    await api(`/admin/api/applications/${a.id}`, { method: "PATCH", body: JSON.stringify({ status: e.target.value }) });
+    a.status = e.target.value; renderApps(); flash("Status updated");
+  });
+  $("#dSave").addEventListener("click", async () => {
+    await api(`/admin/api/applications/${a.id}`, { method: "PATCH", body: JSON.stringify({ notes: $("#dNotes").value }) });
+    a.notes = $("#dNotes").value; flash("Saved");
+  });
+  $("#dDelete").addEventListener("click", async () => {
+    const b = $("#dDelete");
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Click again to delete permanently"; return; }
+    await api(`/admin/api/applications/${a.id}`, { method: "DELETE" });
+    APPS = APPS.filter(x => x.id !== a.id); renderApps(); closeApp();
+  });
+  $("#dWrap").classList.add("open");
+}
+function flash(t) { const s = $("#dSaved"); s.textContent = "✓ " + t; setTimeout(() => (s.textContent = ""), 1800); }
+function closeApp() { $("#dWrap").classList.remove("open"); }
+$("#dClose").addEventListener("click", closeApp);
+$("#dBg").addEventListener("click", closeApp);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeApp(); });
+
+function renderMsgs() {
+  $("#cMsgs").textContent = MSGS.filter(m => m.status === "New").length;
+  $("#emptyMsgs").hidden = MSGS.length > 0;
+  $("#msgRows").innerHTML = MSGS.map(m => `
+    <tr style="cursor:default">
+      <td><strong>${esc(m.created_at.slice(0, 10))}</strong><small>${esc(m.created_at.slice(11, 16))}</small></td>
+      <td><strong>${esc(m.name)}</strong><small>${esc(m.email)}${m.phone ? " · " + esc(m.phone) : ""}${m.company ? "<br>" + esc(m.company) : ""}</small></td>
+      <td>${esc(m.service)}</td>
+      <td style="max-width:420px;white-space:pre-wrap">${esc(m.message)}</td>
+      <td><select data-mid="${m.id}" style="width:auto">${["New", "Replied", "Closed"].map(s => `<option ${s === m.status ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+    </tr>`).join("");
+}
+$("#msgRows").addEventListener("change", async e => {
+  const id = e.target.dataset.mid; if (!id) return;
+  await api(`/admin/api/contacts/${id}`, { method: "PATCH", body: JSON.stringify({ status: e.target.value }) });
+  MSGS.find(m => m.id == id).status = e.target.value; renderMsgs();
+});
+
+// Start
+fetch("/admin/api/me").then(r => r.json()).then(o => (o.ok ? showApp() : showLogin())).catch(showLogin);
+</script>
+</body>
+</html>

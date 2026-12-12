@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Careers | Zenithal Labs</title>
+  <meta name="description" content="Internship openings at Zenithal Labs. Work on real projects in engineering, data, AI, cloud, design and business roles.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div class="loader" id="loader" aria-hidden="true">
+    <svg class="loader__mark" viewBox="0 0 40 40"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5cff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs><path d="M20 3 L37 33 H3 Z" fill="url(#lg)"/><path d="M20 14 L28 28 H12 Z" fill="#070b1f"/></svg>
+  </div>
+
+  <header class="header" id="header">
+    <div class="container header__inner">
+      <a href="index.html" class="brand" aria-label="Zenithal Labs home">
+        <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6d5cff"/><stop offset="1" stop-color="#00c2a8"/></linearGradient></defs><path d="M20 3 L37 33 H3 Z" fill="url(#bm)"/><path d="M20 14 L28 28 H12 Z" fill="#fff" opacity=".92"/></svg>
+        <span class="brand__name">Zenithal<span class="brand__sub">Labs</span></span>
+      </a>
+      <nav class="nav" id="nav">
+        <a href="index.html">Home</a>
+        <a href="index.html#services">Services</a>
+        <a href="index.html#solutions">Solutions</a>
+        <a href="index.html#about">About</a>
+        <a href="careers.html" class="is-active">Careers</a>
+        <a href="#openings" class="btn btn--primary btn--sm">View openings</a>
+      </nav>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="page-hero">
+      <div class="hero__media" aria-hidden="true">
+        <img src="https://images.unsplash.com/photo-1521737604893-d14cc237f11d?auto=format&fit=crop&w=2000&q=75" alt="">
+      </div>
+      <div class="hero__grid" aria-hidden="true"></div>
+      <div class="orb orb--1" aria-hidden="true"></div>
+      <div class="container page-hero__inner">
+        <p class="crumbs reveal"><a href="index.html">Home</a> / Careers</p>
+        <p class="eyebrow eyebrow--light reveal">Careers at Zenithal Labs</p>
+        <h1 class="reveal">Build real products.<br><span class="grad-text">Grow a real career.</span></h1>
+        <p class="reveal">Join our project teams as an intern. Work on live client-style projects in engineering, data, AI, cloud, design and business, with mentors who review your work every week.</p>
+        <div class="hero__cta reveal">
+          <a href="#openings" class="btn btn--primary">See open positions <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+          <a href="#hiring" class="btn btn--glass">Our hiring process</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Life -->
+    <section class="section section--tint" id="life">
+      <div class="container">
+        <div class="sec-head">
+          <div class="reveal">
+            <p class="eyebrow">Life at Zenithal</p>
+            <h2>Why interns choose us</h2>
+            <p class="muted">You won't be making coffee or copying spreadsheets. You'll ship real work.</p>
+          </div>
+        </div>
+        <div class="life">
+          <div class="life__item reveal"><i>⚑</i><h3>Real projects</h3><p>Work on live, production-style codebases and business problems from day one.</p></div>
+          <div class="life__item reveal"><i>☺</i><h3>Weekly mentorship</h3><p>A dedicated mentor reviews your work and helps you grow every week.</p></div>
+          <div class="life__item reveal"><i>⌂</i><h3>Remote-friendly</h3><p>Remote and hybrid roles that fit around your college schedule.</p></div>
+          <div class="life__item reveal"><i>✦</i><h3>Certificate &amp; LOR</h3><p>Internship certificate plus a recommendation letter for strong performers.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Openings -->
+    <section class="section" id="openings">
+      <div class="container">
+        <div class="sec-head">
+          <div class="reveal">
+            <p class="eyebrow">Open positions</p>
+            <h2>Find your internship role</h2>
+            <p class="muted">Internship durations: 1 month, 3 months or 6 months. Open to students and recent graduates.</p>
+          </div>
+        </div>
+
+        <div class="jobs-bar reveal">
+          <label class="search"><input type="search" id="q" placeholder="Search roles or skills (e.g. React, Excel)" aria-label="Search roles"></label>
+          <select id="fDept" aria-label="Department"><option value="">All departments</option></select>
+          <select id="fDur" aria-label="Duration"><option value="">Any duration</option><option value="1">1 month</option><option value="3">3 months</option><option value="6">6 months</option></select>
+          <select id="fMode" aria-label="Work mode"><option value="">Any work mode</option><option>Remote</option><option>Hybrid</option></select>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="jobs-meta"><span id="count"></span><button class="chip" id="reset" type="button">Clear filters</button></div>
+        <div class="jobs" id="jobs"></div>
+        <p class="empty" id="empty">No roles match your filters. Try clearing a filter or searching for something else.</p>
+      </div>
+    </section>
+
+    <!-- Hiring process -->
+    <section class="section section--dark" id="hiring">
+      <div class="container">
+        <div class="sec-head">
+          <div class="reveal">
+            <p class="eyebrow eyebrow--light">Hiring process</p>
+            <h2>Simple, fast and transparent</h2>
+          </div>
+        </div>
+        <div class="hiring-steps">
+          <div class="hstep reveal"><b>01</b><h3>Apply online</h3><p>Pick a role and submit your details with your resume.</p></div>
+          <div class="hstep reveal"><b>02</b><h3>Profile review</h3><p>Our team reviews your application within 3–5 working days.</p></div>
+          <div class="hstep reveal"><b>03</b><h3>Assessment &amp; interview</h3><p>A short task or a conversation about your skills and interests.</p></div>
+          <div class="hstep reveal"><b>04</b><h3>Offer &amp; onboarding</h3><p>Receive your offer letter, meet your mentor and join your project team.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+    <section class="section">
+      <div class="container">
+        <div class="cta reveal">
+          <img src="https://images.unsplash.com/photo-1553877522-43269d4ea984?auto=format&fit=crop&w=1600&q=60" alt="">
+          <p class="eyebrow eyebrow--light" style="justify-content:center">Don't see your role?</p>
+          <h2>Send us a general application</h2>
+          <p>Tell us what you're good at. We'll reach out when a matching role opens up.</p>
+          <div class="hero__cta"><button class="btn btn--white" type="button" data-open="general">Apply now</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__grid">
+      <div>
+        <a href="index.html" class="brand">
+          <svg class="brand__mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3 L37 33 H3 Z" fill="url(#bm)"/><path d="M20 14 L28 28 H12 Z" fill="#070b1f"/></svg>
+          <span class="brand__name">Zenithal<span class="brand__sub">Labs</span></span>
+        </a>
+        <p class="footer__about">Technology solutions and product engineering for businesses that want to grow with confidence.</p>
+        <div class="socials"><a href="#" aria-label="LinkedIn">in</a><a href="#" aria-label="X">X</a><a href="#" aria-label="Instagram">ig</a><a href="#" aria-label="GitHub">gh</a></div>
+      </div>
+      <div class="footer__col"><h4>Services</h4><a href="index.html#services">Product Engineering</a><a href="index.html#ai">AI &amp; ML</a><a href="index.html#services">Cloud &amp; DevOps</a><a href="index.html#services">Data &amp; Analytics</a></div>
+      <div class="footer__col"><h4>Company</h4><a href="index.html#about">About us</a><a href="index.html#process">How we work</a><a href="careers.html">Careers</a><a href="index.html#contact">Contact</a></div>
+      <div class="footer__col"><h4>Careers</h4><a href="#openings">Open positions</a><a href="#life">Life at Zenithal</a><a href="#hiring">Hiring process</a></div>
+      <div class="footer__col"><h4>Questions?</h4><p>Write to us at<br><a href="mailto:careers@example.com" style="color:#fff">careers@example.com</a></p></div>
+    </div>
+    <div class="container footer__bottom">
+      <span>© <span class="year"></span> Zenithal Labs Pvt. Ltd. All rights reserved.</span>
+      <span><a href="#">Privacy policy</a> · <a href="#">Terms of use</a></span>
+    </div>
+  </footer>
+
+  <!-- Job drawer -->
+  <div class="drawer-bg" id="drawerBg"></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+    <div class="drawer__head">
+      <div>
+        <span class="sol__cat" id="dDept"></span>
+        <h3 id="dTitle"></h3>
+        <div class="job__meta" id="dMeta"></div>
+      </div>
+      <button class="drawer__close" id="dClose" aria-label="Close">×</button>
+    </div>
+    <div class="drawer__tabs" role="tablist">
+      <button class="is-on" data-pane="details" role="tab">Role details</button>
+      <button data-pane="apply" role="tab">Apply</button>
+    </div>
+    <div class="drawer__body">
+      <div class="pane is-on" id="pane-details"></div>
+
+      <div class="pane" id="pane-apply">
+        <form id="applyForm" novalidate>
+          <h4>Personal details</h4>
+          <div class="row">
+            <label class="field"><span>Full name <em>*</em></span><input name="name" required autocomplete="name"></label>
+            <label class="field"><span>Email <em>*</em></span><input type="email" name="email" required autocomplete="email"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Phone <em>*</em></span><input type="tel" name="phone" required pattern="[0-9+\s\-]{10,15}" autocomplete="tel" placeholder="+91 98XXXXXXXX"></label>
+            <label class="field"><span>City <em>*</em></span><input name="city" required autocomplete="address-level2"></label>
+          </div>
+
+          <h4>Education</h4>
+          <label class="field"><span>College / University <em>*</em></span><input name="college" required></label>
+          <div class="row">
+            <label class="field"><span>Degree <em>*</em></span>
+              <select name="degree" required>
+                <option value="">Select degree</option>
+                <option>B.E. / B.Tech</option><option>M.E. / M.Tech</option><option>BCA</option><option>MCA</option><option>B.Sc</option><option>M.Sc</option>
+                <option>B.Com</option><option>M.Com</option><option>BBA / BMS</option><option>MBA / PGDM</option><option>B.Des / B.A.</option><option>Other</option>
+              </select>
+            </label>
+            <label class="field"><span>Branch / Specialisation <em>*</em></span><input name="branch" required placeholder="e.g. Computer Engineering"></label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Year of graduation <em>*</em></span>
+              <select name="gradYear" required><option value="">Select year</option><option>2026</option><option>2027</option><option>2028</option><option>2029</option><option>2030</option><option>Already graduated</option></select>
+            </label>
+            <label class="field"><span>CGPA / Percentage</span><input name="score" placeholder="e.g. 8.2 CGPA"></label>
+          </div>
+
+          <h4>Internship preferences</h4>
+          <div class="row">
+            <label class="field"><span>Position <em>*</em></span><select name="role" id="aRole" required></select></label>
+            <label class="field"><span>Preferred duration <em>*</em></span>
+              <select name="duration" required><option value="">Select duration</option><option>1 month</option><option>3 months</option><option>6 months</option></select>
+            </label>
+          </div>
+          <div class="row">
+            <label class="field"><span>Available from <em>*</em></span><input type="date" name="startDate" id="startDate" required></label>
+            <label class="field"><span>Work mode <em>*</em></span>
+              <select name="mode" required><option value="">Select</option><option>Remote</option><option>Hybrid</option><option>Either</option></select>
+            </label>
+          </div>
+
+          <h4>Profile &amp; resume</h4>
+          <div class="row">
+            <label class="field"><span>LinkedIn profile</span><input type="url" name="linkedin" placeholder="https://linkedin.com/in/..."></label>
+            <label class="field"><span>GitHub / Portfolio</span><input type="url" name="portfolio" placeholder="https://..."></label>
+          </div>
+          <label class="field"><span>Key skills <em>*</em></span><input name="skills" required placeholder="e.g. React, SQL, Excel, Figma"></label>
+          <div class="field">
+            <span>Resume <em>*</em> <small class="muted">(PDF, DOC or DOCX · max 5 MB)</small></span>
+            <label class="dropzone" id="dropzone">
+              <input type="file" name="resume" id="resume" accept=".pdf,.doc,.docx" required>
+              <strong>Drop your resume here or click to upload</strong>
+              <small>Your resume helps us match you to the right project team.</small>
+              <div class="file-name" id="fileName"></div>
+            </label>
+          </div>
+          <label class="field"><span>Why do you want this internship? <em>*</em></span><textarea name="why" required minlength="30" placeholder="Tell us about your interest, projects you've done and what you want to learn (min. 30 characters)."></textarea></label>
+          <label class="field"><span>How did you hear about us?</span>
+            <select name="source"><option value="">Select</option><option>LinkedIn</option><option>College / placement cell</option><option>Friend or referral</option><option>Instagram</option><option>Google search</option><option>Other</option></select>
+          </label>
+          <label class="check"><input type="checkbox" name="consent" required> <span>I confirm the details are correct and agree to the processing of my data for recruitment purposes.</span></label>
+          <button class="btn btn--primary btn--block" type="submit">Submit application</button>
+          <p class="form__msg" id="applyMsg" role="status"></p>
+        </form>
+
+        <div class="success" id="success" hidden>
+          <div class="success__ic">✓</div>
+          <h3>Application submitted!</h3>
+          <p>Thank you for applying. Our team will review your profile and contact you by email within 3–5 working days.</p>
+          <span class="ref" id="refId"></span>
+          <div style="margin-top:1.6rem"><button class="btn btn--outline" type="button" id="doneBtn">Back to openings</button></div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
+  <script src="script.js"></script>
+  <script src="careers.js"></script>
+</body>
+</html>
