@@ -440,6 +440,8 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .crumbs a:hover { color: #fff; }
 
 /* programme overview (editorial) */
+.program { padding-bottom: 3.5rem; }
+#openings { padding-top: 1rem; }
 .program__inner { display: grid; grid-template-columns: .95fr 1.05fr; gap: 5rem; align-items: center; }
 .program__img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 6px; }
 .program__copy h2 { margin-bottom: 1.4rem; }
@@ -507,11 +509,9 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 .job.is-closed { background: #fbfaf7; }
 .job.is-closed h3, .job.is-closed .job__ic { opacity: .6; }
 .job__pay { color: #1f6b3a !important; background: #e9f6ec; border: 1px solid #c6e8cf; padding: .28rem .7rem; border-radius: 99px; font-weight: 600; }
-.job__pay small { font-weight: 500; color: #3f7d52; margin-left: .35rem; padding-left: .45rem; border-left: 1px solid #c6e8cf; }
 .pay-note { margin: -.4rem 0 1.4rem; padding: 1rem 1.1rem; border-radius: 14px; background: #e9f6ec; border: 1px solid #c6e8cf; }
 .pay-note small { display: block; color: #3f7d52; font-size: .78rem; }
 .pay-note strong { color: #1f6b3a; font-size: 1.05rem; font-weight: 600; }
-.pay-note span { display: block; font-size: .84rem; color: #3f7d52; margin-top: .2rem; }
 .badge { font-size: .74rem; font-weight: 600; padding: .3rem .7rem; border-radius: 99px; }
 .badge--new { background: var(--lime); color: #5a3d00; }
 .badge--hot { background: #ffe9dc; color: #c4521f; }

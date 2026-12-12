@@ -3,7 +3,7 @@
 // To add / edit a role, change the JOBS list below.
 // posted = days since the role was posted; closesIn = days until
 // applications close (negative = closed).
-// stipend = [min, max] in ₹ thousands per month, paid based on performance
+// stipend = [min, max] in ₹ thousands per month
 // (min 0 shows as "Up to ₹maxK").
 // =========================================================
 
@@ -275,7 +275,7 @@ function render() {
       <div class="job__foot">
         <span class="job__posted">Posted ${postedDate(j)}</span>
         <span class="job__left${live ? "" : " is-closed"}">${IC.hour}${leftText(j)}</span>
-        <span class="job__pay" title="Stipend is paid based on performance">${stipendText(j)}<small>performance-based</small></span>
+        <span class="job__pay">${stipendText(j)}</span>
         <span class="job__open">${IC.users}${j.openings} opening${j.openings === 1 ? "" : "s"}</span>
         <span class="job__side">
           ${live && j.tag === "hot" ? `<span class="badge badge--hot">Hiring fast</span>` : live && j.tag === "new" ? `<span class="badge badge--new">New</span>` : ""}
@@ -370,7 +370,7 @@ function openJob(id, pane = "details") {
         <div><small>Timing</small><strong>${esc(j.timing)}</strong></div>
         <div><small>Experience</small><strong>${esc(j.experience)}</strong></div>
       </div>
-      <div class="pay-note"><small>Stipend</small><strong>${stipendText(j)}</strong><span>Performance-based: the final amount depends on your monthly review.</span>
+      <div class="pay-note"><small>Stipend</small><strong>${stipendText(j)}</strong>
       </div>
       <h4>About the role</h4><p>${esc(j.about)}</p>
       <h4>What you'll do</h4><ul>${j.tasks.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
