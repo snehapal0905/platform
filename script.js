@@ -153,3 +153,36 @@ contact?.addEventListener("submit", e => {
     })
     .finally(() => (btn.disabled = false));
 });
+
+// Service detail modal (home page)
+const svcModal = document.getElementById("svcModal");
+if (svcModal) {
+  const $m = id => document.getElementById(id);
+  let lastCard = null;
+  const openSvc = card => {
+    lastCard = card;
+    $m("smNum").textContent = card.dataset.num;
+    $m("smTitle").innerHTML = card.querySelector("h3").innerHTML;
+    $m("smDesc").textContent = card.querySelector("p").textContent;
+    $m("smTags").innerHTML = card.querySelector(".svc__tags").innerHTML;
+    $m("smImg").src = card.dataset.img;
+    svcModal.classList.add("open");
+    svcModal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+    svcModal.querySelector(".svc-modal__close").focus();
+  };
+  const closeSvc = () => {
+    svcModal.classList.remove("open");
+    svcModal.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    lastCard?.focus({ preventScroll: true });
+  };
+  document.querySelectorAll(".svc").forEach(card => {
+    card.addEventListener("click", () => openSvc(card));
+    card.addEventListener("keydown", e => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSvc(card); }
+    });
+  });
+  svcModal.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", closeSvc));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && svcModal.classList.contains("open")) closeSvc(); });
+}
