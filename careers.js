@@ -10,7 +10,7 @@
 const JOBS = [
   {
     id: "fsd", title: "Full Stack Developer", dept: "Engineering", icon: "</>",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "1–3 years",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
     stipend: [18, 25], posted: 2, closesIn: 21, openings: 6, tag: "hot",
     skills: ["React", "Node.js", "REST APIs", "MongoDB"],
     about: "Join a product team building web platforms. You will build features end to end, from UI to APIs and database.",
@@ -28,7 +28,7 @@ const JOBS = [
   },
   {
     id: "be", title: "Backend Developer (Java / Spring Boot)", dept: "Engineering", icon: "⚙",
-    workplace: "Hybrid", location: "Mumbai", timing: "Full Time", experience: "1–3 years",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
     stipend: [18, 25], posted: 9, closesIn: 12, openings: 3,
     skills: ["Java", "Spring Boot", "SQL", "Microservices"],
     about: "Work on secure, scalable backend services for enterprise applications.",
@@ -37,7 +37,7 @@ const JOBS = [
   },
   {
     id: "app", title: "Mobile App Developer (Flutter)", dept: "Engineering", icon: "▣",
-    workplace: "In Office", location: "Pune", timing: "Full Time", experience: "1–3 years",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
     stipend: [0, 10], posted: 14, closesIn: 6, openings: 3,
     skills: ["Flutter", "Dart", "Firebase", "REST APIs"],
     about: "Build cross-platform Android and iOS apps used by real users.",
@@ -46,7 +46,7 @@ const JOBS = [
   },
   {
     id: "ds", title: "Data Science", dept: "Data & AI", icon: "◔",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "1–3 years",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
     stipend: [18, 25], posted: 3, closesIn: 25, openings: 5, tag: "hot",
     skills: ["Python", "Pandas", "SQL", "Scikit-learn"],
     about: "Analyse business data and build models that support real decisions.",
@@ -55,7 +55,7 @@ const JOBS = [
   },
   {
     id: "ai", title: "AI / ML Engineer (GenAI)", dept: "Data & AI", icon: "✦",
-    workplace: "Hybrid", location: "Bengaluru", timing: "Full Time", experience: "3+ years",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
     stipend: [18, 25], posted: 1, closesIn: 30, openings: 3, tag: "new",
     skills: ["Python", "LLMs", "RAG", "LangChain"],
     about: "Build GenAI features such as document assistants, chatbots and AI agents.",
@@ -73,7 +73,7 @@ const JOBS = [
   },
   {
     id: "cloud", title: "Cloud & DevOps", dept: "Cloud & Security", icon: "☁",
-    workplace: "In Office", location: "Bengaluru", timing: "Contract", experience: "3+ years",
+    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "Up to 1 year",
     stipend: [18, 25], posted: 20, closesIn: 4, openings: 2,
     skills: ["AWS", "Docker", "Linux", "CI/CD"],
     about: "Help deploy, automate and monitor applications in the cloud.",
@@ -82,7 +82,7 @@ const JOBS = [
   },
   {
     id: "sec", title: "Cybersecurity Analyst", dept: "Cloud & Security", icon: "⛨",
-    workplace: "Hybrid", location: "Mumbai", timing: "Full Time", experience: "3+ years",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
     stipend: [0, 10], posted: 35, closesIn: -3, openings: 2,
     skills: ["Networking", "OWASP", "Burp Suite", "Linux"],
     about: "Support security assessments and help harden applications and systems.",
@@ -91,7 +91,7 @@ const JOBS = [
   },
   {
     id: "qa", title: "QA / Software Testing", dept: "Cloud & Security", icon: "✓",
-    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "1–3 years",
+    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "Up to 1 year",
     stipend: [0, 8], posted: 7, closesIn: 14, openings: 3,
     skills: ["Manual testing", "Selenium", "Postman", "Test cases"],
     about: "Make sure every release is stable, fast and bug-free.",
@@ -109,7 +109,7 @@ const JOBS = [
   },
   {
     id: "ba", title: "Business Analyst", dept: "Business & Commerce", icon: "◎",
-    workplace: "Hybrid", location: "Mumbai", timing: "Full Time", experience: "1–3 years",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
     stipend: [0, 10], posted: 16, closesIn: 8, openings: 3,
     skills: ["Requirements", "Excel", "Documentation", "Process mapping"],
     about: "Bridge business teams and engineers by turning needs into clear requirements.",
@@ -118,7 +118,7 @@ const JOBS = [
   },
   {
     id: "fin", title: "Finance & Accounts", dept: "Business & Commerce", icon: "↗",
-    workplace: "In Office", location: "Mumbai", timing: "Full Time", experience: "1–3 years",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
     stipend: [0, 8], posted: 40, closesIn: -5, openings: 2,
     skills: ["Tally", "GST", "Excel", "Bookkeeping"],
     about: "Support the finance team with accounting, compliance and reporting.",
@@ -127,7 +127,7 @@ const JOBS = [
   },
   {
     id: "hr", title: "HR & Talent Acquisition", dept: "Business & Commerce", icon: "☺",
-    workplace: "Hybrid", location: "Pune", timing: "Part Time", experience: "Fresher",
+    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "Fresher",
     stipend: [0, 5], posted: 6, closesIn: 15, openings: 2,
     skills: ["Recruitment", "Screening", "Communication", "HR ops"],
     about: "Help us find and onboard great people across teams.",
@@ -190,10 +190,8 @@ const placeText = j => j.workplace === "Work from Home" ? "Work from Home" : `${
 const uniq = arr => [...new Set(arr)];
 const depts = uniq(JOBS.map(j => j.dept));
 const SECTIONS = [
-  { key: "type", label: "Type", opts: ["In Office", "Work from Home", "Hybrid"], test: (j, v) => v.includes(j.workplace) },
-  { key: "location", label: "Location", opts: uniq(JOBS.map(j => j.location)).sort((a, b) => a === "Remote" ? 1 : b === "Remote" ? -1 : a.localeCompare(b)), test: (j, v) => v.includes(j.location) },
   { key: "timing", label: "Timing", opts: ["Full Time", "Part Time", "Contract"], test: (j, v) => v.includes(j.timing) },
-  { key: "experience", label: "Experience", opts: ["Fresher", "1–3 years", "3+ years"], test: (j, v) => v.includes(j.experience) },
+  { key: "experience", label: "Experience", opts: ["Fresher", "Up to 1 year"], test: (j, v) => v.includes(j.experience) },
   { key: "stipend", label: "Stipend", opts: ["Up to ₹5K", "Up to ₹10K", "₹18K – ₹25K"],
     test: (j, v) => v.some(x => x === "Up to ₹5K" ? j.stipend[1] <= 5 : x === "Up to ₹10K" ? j.stipend[1] <= 10 : j.stipend[1] >= 18) },
   { key: "roles", label: "Roles", opts: depts, search: true, test: (j, v) => v.includes(j.dept) },
@@ -204,7 +202,7 @@ const SECTIONS = [
   { key: "sort", label: "Sort by", single: true, required: true, opts: ["Newest first", "Closing soon", "Stipend: high to low", "Most openings"] }
 ];
 const SEC = Object.fromEntries(SECTIONS.map(s => [s.key, s]));
-const DEFAULTS = () => ({ type: [], location: [], timing: [], experience: [], stipend: [], roles: [], posted: [], status: ["Live"], sort: ["Newest first"] });
+const DEFAULTS = () => ({ timing: [], experience: [], stipend: [], roles: [], posted: [], status: ["Live"], sort: ["Newest first"] });
 let state = DEFAULTS();
 const q = $("#q");
 
@@ -293,9 +291,9 @@ $("#reset").addEventListener("click", () => { q.value = ""; state = DEFAULTS(); 
 // ---- All-filters panel ----
 const fModal = $("#fModal");
 let draft, curSec, roleSearch = "";
-function openFilters(sec = "type") {
+function openFilters(sec = "timing") {
   draft = JSON.parse(JSON.stringify(state));
-  curSec = sec === "all" ? "type" : sec;
+  curSec = sec === "all" ? "timing" : sec;
   roleSearch = "";
   drawFilters();
   fModal.classList.add("open"); fModal.setAttribute("aria-hidden", "false");
@@ -368,7 +366,7 @@ function openJob(id, pane = "details") {
     $("#dMeta").innerHTML = `<span>${IC.pin}${esc(placeText(j))}</span><span>${IC.users}${j.openings} opening${j.openings === 1 ? "" : "s"}</span><span>${IC.hour}${leftText(j)}</span>`;
     $("#pane-details").innerHTML = `
       <div class="facts">
-        <div><small>Type</small><strong>${esc(j.workplace)}</strong></div>
+        <div><small>Work mode</small><strong>Work from Home</strong></div>
         <div><small>Timing</small><strong>${esc(j.timing)}</strong></div>
         <div><small>Experience</small><strong>${esc(j.experience)}</strong></div>
       </div>
@@ -378,7 +376,7 @@ function openJob(id, pane = "details") {
       <h4>What you'll do</h4><ul>${j.tasks.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
       <h4>What we're looking for</h4><ul>${j.reqs.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
       <h4>Skills</h4><div class="job__tags">${j.skills.map(s => `<span>${esc(s)}</span>`).join("")}</div>
-      <h4>What you'll get</h4><ul><li>Ownership of live client work with a cross-functional team</li><li>Weekly 1:1 reviews with a senior mentor</li><li>Flexible remote and hybrid working</li><li>A clear path to bigger responsibilities</li></ul>
+      <h4>What you'll get</h4><ul><li>Ownership of live client work with a cross-functional team</li><li>Weekly 1:1 reviews with a senior mentor</li><li>Fully remote, work from home</li><li>A clear path to bigger responsibilities</li></ul>
       ${isLive(j) ? `<button class="btn btn--primary btn--block" style="margin-top:1.6rem" type="button" id="goApply">Apply for this role</button>` : `<p class="closed-note">Applications for this role are closed. Send a general application and we will reach out when a similar role opens.</p>`}`;
     $("#goApply")?.addEventListener("click", () => showPane("apply"));
     document.querySelector('.drawer__tabs [data-pane="details"]').style.display = "";
