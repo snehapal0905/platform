@@ -262,25 +262,19 @@ function render() {
   $("#count").innerHTML = `<strong>${list.length}</strong> role${list.length === 1 ? "" : "s"} found`;
   $("#empty").style.display = list.length ? "none" : "block";
   $("#jobs").innerHTML = list.map(j => {
-    const live = isLive(j), extra = j.skills.length - 3;
+    const live = isLive(j);
+    const flag = !live ? "Applications closed"
+      : j.posted <= 3 ? "Be the first to apply"
+      : j.tag === "hot" ? "Trending" : j.closesIn <= 7 ? `Closing in ${j.closesIn} day${j.closesIn === 1 ? "" : "s"}` : "";
     return `
     <article class="job${live ? "" : " is-closed"}" tabindex="0" data-id="${j.id}" aria-label="${esc(j.title)}">
-      <div class="job__main">
-        <h3>${esc(j.title)}</h3>
-        <p class="job__dept">${esc(j.dept)}</p>
-        <div class="job__meta"><span>${IC.exp}${esc(j.experience)}</span><span>${IC.time}${esc(j.timing)}</span><span>${IC.pin}${esc(placeText(j))}</span></div>
-        <div class="job__tags">${j.skills.slice(0, 3).map(s => `<span>${esc(s)}</span>`).join("")}${extra > 0 ? `<span>+${extra}</span>` : ""}</div>
-      </div>
-      <div class="job__ic">${deptIcon(j.dept)}</div>
+      <h3>${esc(j.title)}</h3>
+      <p class="job__meta">Work from Home <i>&bull;</i> ${esc(j.timing)} <i>&bull;</i> <b>Posted</b> ${postedDate(j)}</p>
+      <p class="job__sum">${esc(j.about)} You will join our ${esc(j.dept)} team and work on live projects with a mentor reviewing your work every week.</p>
+      <p class="job__pay"><b>Stipend</b> ${stipendText(j)}</p>
       <div class="job__foot">
-        <span class="job__posted">Posted ${postedDate(j)}</span>
-        <span class="job__left${live ? "" : " is-closed"}">${IC.hour}${leftText(j)}</span>
-        <span class="job__pay">${stipendText(j)}</span>
-        <span class="job__open">${IC.users}${j.openings} opening${j.openings === 1 ? "" : "s"}</span>
-        <span class="job__side">
-          ${live && j.tag === "hot" ? `<span class="badge badge--hot">Hiring fast</span>` : live && j.tag === "new" ? `<span class="badge badge--new">New</span>` : ""}
-          ${live ? `<button class="btn btn--primary btn--sm" data-apply="${j.id}">Apply</button>` : `<span class="badge badge--closed">Applications closed</span>`}
-        </span>
+        <span class="job__flag">${flag}</span>
+        <span class="job__see">See job</span>
       </div>
     </article>`;
   }).join("");
@@ -353,9 +347,10 @@ aRole.innerHTML = `<option value="">Select position</option>` +
 $("#startDate").min = new Date().toISOString().split("T")[0];
 
 function showPane(name) {
+  drawer.classList.toggle("on-apply", name === "apply");
   document.querySelectorAll(".drawer__tabs button").forEach(b => b.classList.toggle("is-on", b.dataset.pane === name));
   document.querySelectorAll(".pane").forEach(p => p.classList.toggle("is-on", p.id === `pane-${name}`));
-  $(".drawer__body").scrollTop = 0;
+  drawer.scrollTop = 0;
 }
 
 function openJob(id, pane = "details") {
@@ -363,21 +358,46 @@ function openJob(id, pane = "details") {
   if (j) {
     $("#dDept").textContent = j.dept;
     $("#dTitle").textContent = j.title;
-    $("#dMeta").innerHTML = `<span>${IC.pin}${esc(placeText(j))}</span><span>${IC.users}${j.openings} opening${j.openings === 1 ? "" : "s"}</span><span>${IC.hour}${leftText(j)}</span>`;
+    $("#dMeta").innerHTML = `${IC.pin}<span>Work from Home &middot; ${esc(j.timing)}</span>`;
+    $("#dStatus").innerHTML = !isLive(j) ? `${IC.hour}Applications closed`
+      : j.posted <= 3 ? `${IC.time}Be the first to apply` : `${IC.hour}${leftText(j)}`;
+    const closeDate = new Date(today.getTime() + j.closesIn * DAY).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+    const li = arr => arr.map(t => `<li>${esc(t)}</li>`).join("");
+    const similar = [...JOBS.filter(x => x !== j && isLive(x) && x.dept === j.dept), ...JOBS.filter(x => x !== j && isLive(x) && x.dept !== j.dept)].slice(0, 3);
     $("#pane-details").innerHTML = `
-      <div class="facts">
-        <div><small>Work mode</small><strong>Work from Home</strong></div>
-        <div><small>Timing</small><strong>${esc(j.timing)}</strong></div>
-        <div><small>Experience</small><strong>${esc(j.experience)}</strong></div>
+      <h4 class="jd-h">Job Description</h4>
+      <div class="jd-text">
+        <p><strong>${esc(j.title)}</strong><br><strong>Work from Home</strong></p>
+        <p>${esc(j.about)} You will join our ${esc(j.dept)} team, work on live projects and have a mentor who reviews your work every week.</p>
+        <p><strong>What you'll do:</strong></p><ul>${li(j.tasks)}</ul>
+        <p><strong>What we're looking for:</strong></p><ul>${li(j.reqs)}</ul>
+        <p><strong>What you'll get:</strong></p><ul>${li(["Hands-on work on live projects", "Weekly 1:1 reviews with a mentor", "Flexible, fully remote working", "Certificate and recommendation for great work"])}</ul>
       </div>
-      <div class="pay-note"><small>Stipend</small><strong>${stipendText(j)}</strong>
-      </div>
-      <h4>About the role</h4><p>${esc(j.about)}</p>
-      <h4>What you'll do</h4><ul>${j.tasks.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-      <h4>What we're looking for</h4><ul>${j.reqs.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
-      <h4>Skills</h4><div class="job__tags">${j.skills.map(s => `<span>${esc(s)}</span>`).join("")}</div>
-      <h4>What you'll get</h4><ul><li>Ownership of live client work with a cross-functional team</li><li>Weekly 1:1 reviews with a senior mentor</li><li>Fully remote, work from home</li><li>A clear path to bigger responsibilities</li></ul>
-      ${isLive(j) ? `<button class="btn btn--primary btn--block" style="margin-top:1.6rem" type="button" id="goApply">Apply for this role</button>` : `<p class="closed-note">Applications for this role are closed. Send a general application and we will reach out when a similar role opens.</p>`}`;
+      <h4 class="jd-h">Required Skills</h4>
+      <div class="jd-skills">${j.skills.map(x => `<span>${esc(x)}</span>`).join("")}</div>
+      <h4 class="jd-h">About Us</h4>
+      <p class="jd-about">Zenithal Labs designs, builds and scales software for growing businesses. Our teams work across engineering, data, AI, cloud, design and business, and everyone who joins learns on real client projects with experienced people alongside them.</p>
+      <div class="jd-apply">${isLive(j) ? `<button class="jd-btn" type="button" id="goApply">Apply now</button>` : `<p class="closed-note">Applications for this role are closed.</p>`}</div>
+      <h4 class="jd-h">Job Info</h4>
+      <dl class="jd-info">
+        <div><dt>Job Identification</dt><dd>ZL-${JOBS.indexOf(j) + 101}</dd></div>
+        <div><dt>Job Category</dt><dd>${esc(j.dept)}</dd></div>
+        <div><dt>Posting Date</dt><dd>${postedDate(j)}</dd></div>
+        <div><dt>${isLive(j) ? "Apply Before" : "Closed On"}</dt><dd>${closeDate}</dd></div>
+        <div><dt>Job Schedule</dt><dd>${esc(j.timing)}</dd></div>
+        <div><dt>Work Mode</dt><dd>Work from Home</dd></div>
+        <div><dt>Experience</dt><dd>${esc(j.experience)}</dd></div>
+        <div><dt>Stipend</dt><dd>${stipendText(j)}</dd></div>
+        <div><dt>Openings</dt><dd>${j.openings}</dd></div>
+      </dl>
+      ${similar.length ? `<h4 class="jd-h">Similar Jobs</h4>
+      <div class="jd-similar">${similar.map(x => `
+        <button type="button" class="jd-sim" data-sim="${x.id}">
+          <strong>${esc(x.title)}</strong>
+          <span>Work from Home &bull; <b>Posted</b> ${postedDate(x)}</span>
+          <em>${stipendText(x)}</em>
+        </button>`).join("")}</div>` : ""}`;
+    document.querySelectorAll("[data-sim]").forEach(b => b.addEventListener("click", () => openJob(b.dataset.sim)));
     $("#goApply")?.addEventListener("click", () => showPane("apply"));
     document.querySelector('.drawer__tabs [data-pane="details"]').style.display = "";
   } else {
@@ -385,6 +405,7 @@ function openJob(id, pane = "details") {
     $("#dDept").textContent = "General application";
     $("#dTitle").textContent = "Tell us about yourself";
     $("#dMeta").innerHTML = "";
+    $("#dStatus").innerHTML = "";
     document.querySelector('.drawer__tabs [data-pane="details"]').style.display = "none";
     pane = "apply";
   }
@@ -416,7 +437,14 @@ $("#jobs").addEventListener("keydown", e => {
 });
 document.querySelectorAll('[data-open="general"]').forEach(b => b.addEventListener("click", () => openJob("general", "apply")));
 document.querySelectorAll(".drawer__tabs button").forEach(b => b.addEventListener("click", () => showPane(b.dataset.pane)));
+$("#backToJd").addEventListener("click", () => showPane("details"));
 $("#dClose").addEventListener("click", closeJob);
+drawer.addEventListener("click", e => { if (e.target === drawer) closeJob(); });
+$("#dShare").addEventListener("click", async () => {
+  try { await navigator.clipboard.writeText(location.href); $("#dShareMsg").textContent = "Link copied"; }
+  catch { $("#dShareMsg").textContent = location.href; }
+  setTimeout(() => { $("#dShareMsg").textContent = ""; }, 2200);
+});
 bg.addEventListener("click", closeJob);
 document.addEventListener("keydown", e => { if (e.key === "Escape" && drawer.classList.contains("open")) closeJob(); });
 $("#doneBtn").addEventListener("click", closeJob);
@@ -475,7 +503,7 @@ async function submitApplication() {
     $("#refId").textContent = "Ref: " + out.ref;
     form.reset();
     form.hidden = true; $("#success").hidden = false;
-    $(".drawer__body").scrollTop = 0;
+    drawer.scrollTop = 0;
   } catch (err) {
     msg.textContent = location.protocol === "file:"
       ? "The site is opened as a file. Start the server (python server.py) and open http://localhost:5000/careers.html"

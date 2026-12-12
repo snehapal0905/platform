@@ -67,7 +67,7 @@
     <!-- Life -->
 
     <!-- Openings -->
-    <section class="section" id="openings">
+    <section class="section openings" id="openings">
       <div class="container">
 
         <div class="jobs-search reveal">
@@ -157,15 +157,18 @@
 
   <div class="drawer-bg" id="drawerBg"></div>
   <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
+   <div class="drawer__card">
     <div class="drawer__head">
-      <div>
-        <span class="sol__cat" id="dDept"></span>
+      <div class="drawer__hero">
+        <button class="drawer__share" id="dShare" type="button" aria-label="Copy link to this job"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span id="dShareMsg"></span></button>
+        <button class="drawer__close" id="dClose" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+        <span class="drawer__dept" id="dDept"></span>
         <h3 id="dTitle"></h3>
-        <div class="job__meta" id="dMeta"></div>
       </div>
-      <button class="drawer__close" id="dClose" aria-label="Close">×</button>
+      <div class="drawer__meta" id="dMeta"></div>
+      <p class="drawer__status" id="dStatus"></p>
     </div>
-    <div class="drawer__tabs" role="tablist">
+    <div class="drawer__tabs" role="tablist" hidden>
       <button class="is-on" data-pane="details" role="tab">Role details</button>
       <button data-pane="apply" role="tab">Apply</button>
     </div>
@@ -173,6 +176,7 @@
       <div class="pane is-on" id="pane-details"></div>
 
       <div class="pane" id="pane-apply">
+        <button type="button" class="back-link" id="backToJd">&larr; Back to job description</button>
         <form id="applyForm" novalidate>
           <h4>Personal details</h4>
           <div class="row">
@@ -243,6 +247,7 @@
         </div>
       </div>
     </div>
+   </div>
   </aside>
 
   <button class="to-top" id="toTop" aria-label="Back to top">↑</button>
