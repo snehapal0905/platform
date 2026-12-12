@@ -1,12 +1,17 @@
 // =========================================================
 // Careers page: job listings, filters, details + application
 // To add / edit a role, change the JOBS list below.
+// posted = days since the role was posted; closesIn = days until
+// applications close (negative = closed).
+// stipend = [min, max] in ₹ thousands per month, paid based on performance
+// (min 0 shows as "Up to ₹maxK").
 // =========================================================
 
 const JOBS = [
   {
     id: "fsd", title: "Full Stack Developer", dept: "Engineering", icon: "</>",
-    mode: "Remote", location: "Remote, India", openings: 6, tag: "hot",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "1–3 years",
+    stipend: [18, 25], posted: 2, closesIn: 21, openings: 6, tag: "hot",
     skills: ["React", "Node.js", "REST APIs", "MongoDB"],
     about: "Join a product team building web platforms. You will build features end to end, from UI to APIs and database.",
     tasks: ["Build responsive UI components in React", "Develop REST APIs with Node.js / Express", "Design database schemas and write queries", "Take part in code reviews and sprint demos"],
@@ -14,7 +19,8 @@ const JOBS = [
   },
   {
     id: "fe", title: "Frontend Developer", dept: "Engineering", icon: "◧",
-    mode: "Remote", location: "Remote, India", openings: 4, tag: "new",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Fresher",
+    stipend: [0, 10], posted: 5, closesIn: 18, openings: 4, tag: "new",
     skills: ["HTML/CSS", "JavaScript", "React", "Tailwind"],
     about: "Turn designs into fast, accessible and pixel-perfect web interfaces.",
     tasks: ["Convert Figma designs into responsive pages", "Build reusable UI components", "Improve page speed and accessibility", "Fix UI bugs reported by QA"],
@@ -22,7 +28,8 @@ const JOBS = [
   },
   {
     id: "be", title: "Backend Developer (Java / Spring Boot)", dept: "Engineering", icon: "⚙",
-    mode: "Hybrid", location: "Mumbai (Hybrid)", openings: 3,
+    workplace: "Hybrid", location: "Mumbai", timing: "Full Time", experience: "1–3 years",
+    stipend: [18, 25], posted: 9, closesIn: 12, openings: 3,
     skills: ["Java", "Spring Boot", "SQL", "Microservices"],
     about: "Work on secure, scalable backend services for enterprise applications.",
     tasks: ["Build APIs with Spring Boot", "Write SQL queries and optimise them", "Write unit and integration tests", "Document APIs with Swagger/OpenAPI"],
@@ -30,7 +37,8 @@ const JOBS = [
   },
   {
     id: "app", title: "Mobile App Developer (Flutter)", dept: "Engineering", icon: "▣",
-    mode: "Remote", location: "Remote, India", openings: 3,
+    workplace: "In Office", location: "Pune", timing: "Full Time", experience: "1–3 years",
+    stipend: [0, 10], posted: 14, closesIn: 6, openings: 3,
     skills: ["Flutter", "Dart", "Firebase", "REST APIs"],
     about: "Build cross-platform Android and iOS apps used by real users.",
     tasks: ["Develop app screens in Flutter", "Integrate APIs and Firebase services", "Handle state management", "Test on real devices and fix bugs"],
@@ -38,7 +46,8 @@ const JOBS = [
   },
   {
     id: "ds", title: "Data Science", dept: "Data & AI", icon: "◔",
-    mode: "Remote", location: "Remote, India", openings: 5, tag: "hot",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "1–3 years",
+    stipend: [18, 25], posted: 3, closesIn: 25, openings: 5, tag: "hot",
     skills: ["Python", "Pandas", "SQL", "Scikit-learn"],
     about: "Analyse business data and build models that support real decisions.",
     tasks: ["Clean and explore datasets", "Build and evaluate ML models", "Create visual reports and insights", "Present findings to the project team"],
@@ -46,7 +55,8 @@ const JOBS = [
   },
   {
     id: "ai", title: "AI / ML Engineer (GenAI)", dept: "Data & AI", icon: "✦",
-    mode: "Remote", location: "Remote, India", openings: 3, tag: "new",
+    workplace: "Hybrid", location: "Bengaluru", timing: "Full Time", experience: "3+ years",
+    stipend: [18, 25], posted: 1, closesIn: 30, openings: 3, tag: "new",
     skills: ["Python", "LLMs", "RAG", "LangChain"],
     about: "Build GenAI features such as document assistants, chatbots and AI agents.",
     tasks: ["Build RAG pipelines over documents", "Integrate LLM APIs into apps", "Evaluate prompts and model outputs", "Write clean, tested Python services"],
@@ -54,7 +64,8 @@ const JOBS = [
   },
   {
     id: "da", title: "Data Analyst (Power BI / Excel)", dept: "Data & AI", icon: "▤",
-    mode: "Remote", location: "Remote, India", openings: 4,
+    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "Fresher",
+    stipend: [0, 8], posted: 11, closesIn: 9, openings: 4,
     skills: ["Excel", "Power BI", "SQL", "Reporting"],
     about: "Build dashboards and reports that business teams use every day.",
     tasks: ["Build Power BI dashboards", "Write SQL to pull and shape data", "Automate Excel reports", "Track KPIs for stakeholders"],
@@ -62,7 +73,8 @@ const JOBS = [
   },
   {
     id: "cloud", title: "Cloud & DevOps", dept: "Cloud & Security", icon: "☁",
-    mode: "Remote", location: "Remote, India", openings: 2,
+    workplace: "In Office", location: "Bengaluru", timing: "Contract", experience: "3+ years",
+    stipend: [18, 25], posted: 20, closesIn: 4, openings: 2,
     skills: ["AWS", "Docker", "Linux", "CI/CD"],
     about: "Help deploy, automate and monitor applications in the cloud.",
     tasks: ["Containerise apps with Docker", "Set up CI/CD pipelines", "Manage cloud resources on AWS/Azure", "Set up monitoring and alerts"],
@@ -70,7 +82,8 @@ const JOBS = [
   },
   {
     id: "sec", title: "Cybersecurity Analyst", dept: "Cloud & Security", icon: "⛨",
-    mode: "Hybrid", location: "Mumbai (Hybrid)", openings: 2,
+    workplace: "Hybrid", location: "Mumbai", timing: "Full Time", experience: "3+ years",
+    stipend: [0, 10], posted: 35, closesIn: -3, openings: 2,
     skills: ["Networking", "OWASP", "Burp Suite", "Linux"],
     about: "Support security assessments and help harden applications and systems.",
     tasks: ["Run vulnerability scans", "Test web apps against OWASP Top 10", "Document findings and fixes", "Review security configurations"],
@@ -78,7 +91,8 @@ const JOBS = [
   },
   {
     id: "qa", title: "QA / Software Testing", dept: "Cloud & Security", icon: "✓",
-    mode: "Remote", location: "Remote, India", openings: 3,
+    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "1–3 years",
+    stipend: [0, 8], posted: 7, closesIn: 14, openings: 3,
     skills: ["Manual testing", "Selenium", "Postman", "Test cases"],
     about: "Make sure every release is stable, fast and bug-free.",
     tasks: ["Write and run test cases", "Automate tests with Selenium", "Test APIs with Postman", "Report and track bugs"],
@@ -86,7 +100,8 @@ const JOBS = [
   },
   {
     id: "uiux", title: "UI/UX Design", dept: "Design", icon: "◐",
-    mode: "Remote", location: "Remote, India", openings: 3, tag: "new",
+    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "Fresher",
+    stipend: [0, 8], posted: 4, closesIn: 20, openings: 3, tag: "new",
     skills: ["Figma", "Wireframing", "Prototyping", "User research"],
     about: "Design clean, user-friendly interfaces for web and mobile products.",
     tasks: ["Create wireframes and high-fidelity designs", "Build interactive prototypes", "Run quick usability tests", "Maintain the design system"],
@@ -94,7 +109,8 @@ const JOBS = [
   },
   {
     id: "ba", title: "Business Analyst", dept: "Business & Commerce", icon: "◎",
-    mode: "Hybrid", location: "Mumbai (Hybrid)", openings: 3,
+    workplace: "Hybrid", location: "Mumbai", timing: "Full Time", experience: "1–3 years",
+    stipend: [0, 10], posted: 16, closesIn: 8, openings: 3,
     skills: ["Requirements", "Excel", "Documentation", "Process mapping"],
     about: "Bridge business teams and engineers by turning needs into clear requirements.",
     tasks: ["Gather requirements from stakeholders", "Write user stories and process flows", "Support sprint planning", "Prepare reports and presentations"],
@@ -102,7 +118,8 @@ const JOBS = [
   },
   {
     id: "fin", title: "Finance & Accounts", dept: "Business & Commerce", icon: "↗",
-    mode: "Hybrid", location: "Mumbai (Hybrid)", openings: 2,
+    workplace: "In Office", location: "Mumbai", timing: "Full Time", experience: "1–3 years",
+    stipend: [0, 8], posted: 40, closesIn: -5, openings: 2,
     skills: ["Tally", "GST", "Excel", "Bookkeeping"],
     about: "Support the finance team with accounting, compliance and reporting.",
     tasks: ["Maintain books of accounts", "Help with GST and TDS workflows", "Reconcile accounts", "Prepare monthly MIS reports"],
@@ -110,7 +127,8 @@ const JOBS = [
   },
   {
     id: "hr", title: "HR & Talent Acquisition", dept: "Business & Commerce", icon: "☺",
-    mode: "Remote", location: "Remote, India", openings: 2,
+    workplace: "Hybrid", location: "Pune", timing: "Part Time", experience: "Fresher",
+    stipend: [0, 5], posted: 6, closesIn: 15, openings: 2,
     skills: ["Recruitment", "Screening", "Communication", "HR ops"],
     about: "Help us find and onboard great people across teams.",
     tasks: ["Source and screen candidates", "Schedule and coordinate interviews", "Support onboarding", "Maintain HR records"],
@@ -118,7 +136,8 @@ const JOBS = [
   },
   {
     id: "dm", title: "Digital Marketing", dept: "Marketing", icon: "➚",
-    mode: "Remote", location: "Remote, India", openings: 3,
+    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "Fresher",
+    stipend: [0, 5], posted: 12, closesIn: 10, openings: 3,
     skills: ["SEO", "Social media", "Google Ads", "Analytics"],
     about: "Grow our brand online through content, SEO and campaigns.",
     tasks: ["Plan and schedule social posts", "Do keyword research and on-page SEO", "Support ad campaigns", "Track and report campaign results"],
@@ -126,7 +145,8 @@ const JOBS = [
   },
   {
     id: "content", title: "Content Writer (Tech)", dept: "Marketing", icon: "✎",
-    mode: "Remote", location: "Remote, India", openings: 2,
+    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "Fresher",
+    stipend: [0, 5], posted: 28, closesIn: -1, openings: 2,
     skills: ["Writing", "Research", "SEO writing", "Editing"],
     about: "Write clear blogs, case write-ups and website content about technology.",
     tasks: ["Write blogs and articles", "Research tech topics", "Edit and proofread content", "Optimise content for SEO"],
@@ -137,52 +157,198 @@ const JOBS = [
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-// ---- Filters ----
-const depts = [...new Set(JOBS.map(j => j.dept))];
-const fDept = $("#fDept"), fMode = $("#fMode"), q = $("#q");
-depts.forEach(d => fDept.insertAdjacentHTML("beforeend", `<option>${esc(d)}</option>`));
-$("#chips").innerHTML = `<button class="chip is-on" data-dept="">All</button>` +
-  depts.map(d => `<button class="chip" data-dept="${esc(d)}">${esc(d)}</button>`).join("");
+// ---- Icons ----
+const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const DEPT_ICONS = {
+  "Engineering": '<path d="M8 8l-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
+  "Data & AI": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  "Cloud & Security": '<path d="M7 18a4.5 4.5 0 0 1-.6-9A6 6 0 0 1 18 9.5a4.2 4.2 0 0 1-.5 8.5z"/>',
+  "Design": '<path d="M12 19l7-7 3 3-7 7zM18 13l-1.5-7.5L2 2l3.5 14.5L13 18zM2 2l7.6 7.6"/><circle cx="11" cy="11" r="2"/>',
+  "Business & Commerce": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  "Marketing": '<path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1zM17 9a4 4 0 0 1 0 6"/>'
+};
+const deptIcon = d => svg(DEPT_ICONS[d] || '<circle cx="12" cy="12" r="8"/>');
+const IC = {
+  exp: svg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'),
+  time: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  pin: svg('<path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>'),
+  hour: svg('<path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9"/>'),
+  users: svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 4.5a3.2 3.2 0 0 1 0 6.4M18 14.8c1.9.7 3 2.6 3 5.2"/>')
+};
 
+// ---- Derived job info ----
+const DAY = 864e5;
+const today = new Date(); today.setHours(0, 0, 0, 0);
+const isLive = j => j.closesIn >= 0;
+const isRecent = j => j.posted <= 7;
+const postedDate = j => new Date(today - j.posted * DAY).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
+const leftText = j => !isLive(j) ? "Closed" : j.closesIn === 0 ? "Closes today" : `${j.closesIn} day${j.closesIn === 1 ? "" : "s"} left`;
+const stipendText = j => j.stipend[0] ? `₹${j.stipend[0]}K – ₹${j.stipend[1]}K / month` : `Up to ₹${j.stipend[1]}K / month`;
+const placeText = j => j.workplace === "Work from Home" ? "Work from Home" : `${j.workplace} · ${j.location}`;
+
+// ---- Filter model ----
+const uniq = arr => [...new Set(arr)];
+const depts = uniq(JOBS.map(j => j.dept));
+const SECTIONS = [
+  { key: "type", label: "Type", opts: ["In Office", "Work from Home", "Hybrid"], test: (j, v) => v.includes(j.workplace) },
+  { key: "location", label: "Location", opts: uniq(JOBS.map(j => j.location)).sort((a, b) => a === "Remote" ? 1 : b === "Remote" ? -1 : a.localeCompare(b)), test: (j, v) => v.includes(j.location) },
+  { key: "timing", label: "Timing", opts: ["Full Time", "Part Time", "Contract"], test: (j, v) => v.includes(j.timing) },
+  { key: "experience", label: "Experience", opts: ["Fresher", "1–3 years", "3+ years"], test: (j, v) => v.includes(j.experience) },
+  { key: "stipend", label: "Stipend", opts: ["Up to ₹5K", "Up to ₹10K", "₹18K – ₹25K"],
+    test: (j, v) => v.some(x => x === "Up to ₹5K" ? j.stipend[1] <= 5 : x === "Up to ₹10K" ? j.stipend[1] <= 10 : j.stipend[1] >= 18) },
+  { key: "roles", label: "Roles", opts: depts, search: true, test: (j, v) => v.includes(j.dept) },
+  { key: "posted", label: "Date posted", single: true, opts: ["Past 24 hours", "Past week", "Past month"],
+    test: (j, v) => j.posted <= { "Past 24 hours": 1, "Past week": 7, "Past month": 30 }[v[0]] },
+  { key: "status", label: "Status", opts: ["Live", "Recent", "Closed"],
+    test: (j, v) => v.some(x => x === "Live" ? isLive(j) : x === "Closed" ? !isLive(j) : isRecent(j)) },
+  { key: "sort", label: "Sort by", single: true, required: true, opts: ["Newest first", "Closing soon", "Stipend: high to low", "Most openings"] }
+];
+const SEC = Object.fromEntries(SECTIONS.map(s => [s.key, s]));
+const DEFAULTS = () => ({ type: [], location: [], timing: [], experience: [], stipend: [], roles: [], posted: [], status: ["Live"], sort: ["Newest first"] });
+let state = DEFAULTS();
+const q = $("#q");
+
+function matches(j, st, skip) {
+  const term = q.value.trim().toLowerCase();
+  if (term && ![j.title, j.dept, j.location, ...j.skills].join(" ").toLowerCase().includes(term)) return false;
+  return SECTIONS.every(s => !s.test || s.key === skip || !st[s.key].length || s.test(j, st[s.key]));
+}
+function filtered(st) {
+  const list = JOBS.filter(j => matches(j, st));
+  const by = st.sort[0];
+  return list.sort((a, b) =>
+    by === "Closing soon" ? (isLive(b) - isLive(a)) || a.closesIn - b.closesIn :
+    by === "Stipend: high to low" ? b.stipend[1] - a.stipend[1] || b.stipend[0] - a.stipend[0] :
+    by === "Most openings" ? b.openings - a.openings : a.posted - b.posted);
+}
+const activeCount = st => SECTIONS.filter(s => s.key !== "sort").reduce((n, s) => n + st[s.key].length, 0);
+
+// ---- Category row (roles) ----
+function renderChips() {
+  $("#chips").innerHTML = `<button class="cat${state.roles.length ? "" : " is-on"}" data-dept="">All roles</button>` +
+    depts.map(d => `<button class="cat${state.roles.includes(d) ? " is-on" : ""}" data-dept="${esc(d)}">${deptIcon(d)}${esc(d)}</button>`).join("");
+}
 $("#chips").addEventListener("click", e => {
-  const b = e.target.closest(".chip");
+  const b = e.target.closest(".cat");
   if (!b) return;
-  fDept.value = b.dataset.dept;
+  state.roles = b.dataset.dept ? [b.dataset.dept] : [];
   render();
 });
-[q, fDept, fMode].forEach(el => el.addEventListener("input", render));
-$("#reset").addEventListener("click", () => { q.value = fDept.value = fMode.value = ""; render(); });
 
-function render() {
-  const term = q.value.trim().toLowerCase();
-  const list = JOBS.filter(j =>
-    (!fDept.value || j.dept === fDept.value) &&
-    (!fMode.value || j.mode === fMode.value) &&
-    (!term || [j.title, j.dept, ...j.skills].join(" ").toLowerCase().includes(term))
-  );
-  document.querySelectorAll("#chips .chip").forEach(c => c.classList.toggle("is-on", c.dataset.dept === fDept.value));
-  $("#count").textContent = `${list.length} open role${list.length === 1 ? "" : "s"}`;
-  $("#empty").style.display = list.length ? "none" : "block";
-  $("#jobs").innerHTML = list.map(j => `
-    <article class="job" tabindex="0" data-id="${j.id}" aria-label="${esc(j.title)}">
-      <div class="job__ic">${esc(j.icon)}</div>
-      <div>
-        <h3>${esc(j.title)}</h3>
-        <div class="job__meta"><span>▸ ${esc(j.dept)}</span><span>⌖ ${esc(j.location)}</span><span>👥 ${j.openings} openings</span></div>
-        <div class="job__tags">${j.skills.map(s => `<span>${esc(s)}</span>`).join("")}</div>
-      </div>
-      <div class="job__side">
-        ${j.tag === "hot" ? `<span class="badge badge--hot">Hiring fast</span>` : j.tag === "new" ? `<span class="badge badge--new">New</span>` : ""}
-        <button class="btn btn--primary btn--sm" data-apply="${j.id}">Apply</button>
-      </div>
-    </article>`).join("");
+// ---- Active filter tags ----
+function renderActive() {
+  const tags = [];
+  SECTIONS.forEach(s => { if (s.key !== "sort") state[s.key].forEach(v => tags.push([s.key, v])); });
+  $("#activeF").innerHTML = tags.map(([k, v]) =>
+    `<button class="tag-x" data-k="${k}" data-v="${esc(v)}"><small>${esc(SEC[k].label)}:</small> ${esc(v)} <span aria-hidden="true">&times;</span></button>`).join("");
+  const n = activeCount(state);
+  $("#fCount").textContent = n || "";
+  $("#fCount").hidden = !n;
+  document.querySelectorAll(".fbtn[data-sec]").forEach(b => {
+    const k = b.dataset.sec;
+    b.classList.toggle("is-on", k !== "all" && k !== "sort" && state[k] && state[k].length > 0);
+  });
+  $("#sortLabel").textContent = state.sort[0];
 }
+$("#activeF").addEventListener("click", e => {
+  const t = e.target.closest(".tag-x");
+  if (!t) return;
+  state[t.dataset.k] = state[t.dataset.k].filter(v => v !== t.dataset.v);
+  render();
+});
+
+// ---- Job list ----
+function render() {
+  const list = filtered(state);
+  renderChips(); renderActive();
+  $("#count").innerHTML = `<strong>${list.length}</strong> role${list.length === 1 ? "" : "s"} found`;
+  $("#empty").style.display = list.length ? "none" : "block";
+  $("#jobs").innerHTML = list.map(j => {
+    const live = isLive(j), extra = j.skills.length - 3;
+    return `
+    <article class="job${live ? "" : " is-closed"}" tabindex="0" data-id="${j.id}" aria-label="${esc(j.title)}">
+      <div class="job__main">
+        <h3>${esc(j.title)}</h3>
+        <p class="job__dept">${esc(j.dept)}</p>
+        <div class="job__meta"><span>${IC.exp}${esc(j.experience)}</span><span>${IC.time}${esc(j.timing)}</span><span>${IC.pin}${esc(placeText(j))}</span></div>
+        <div class="job__tags">${j.skills.slice(0, 3).map(s => `<span>${esc(s)}</span>`).join("")}${extra > 0 ? `<span>+${extra}</span>` : ""}</div>
+      </div>
+      <div class="job__ic">${deptIcon(j.dept)}</div>
+      <div class="job__foot">
+        <span class="job__posted">Posted ${postedDate(j)}</span>
+        <span class="job__left${live ? "" : " is-closed"}">${IC.hour}${leftText(j)}</span>
+        <span class="job__pay" title="Stipend is paid based on performance">${stipendText(j)}<small>performance-based</small></span>
+        <span class="job__open">${IC.users}${j.openings} opening${j.openings === 1 ? "" : "s"}</span>
+        <span class="job__side">
+          ${live && j.tag === "hot" ? `<span class="badge badge--hot">Hiring fast</span>` : live && j.tag === "new" ? `<span class="badge badge--new">New</span>` : ""}
+          ${live ? `<button class="btn btn--primary btn--sm" data-apply="${j.id}">Apply</button>` : `<span class="badge badge--closed">Applications closed</span>`}
+        </span>
+      </div>
+    </article>`;
+  }).join("");
+}
+q.addEventListener("input", render);
+$("#reset").addEventListener("click", () => { q.value = ""; state = DEFAULTS(); render(); });
+
+// ---- All-filters panel ----
+const fModal = $("#fModal");
+let draft, curSec, roleSearch = "";
+function openFilters(sec = "type") {
+  draft = JSON.parse(JSON.stringify(state));
+  curSec = sec === "all" ? "type" : sec;
+  roleSearch = "";
+  drawFilters();
+  fModal.classList.add("open"); fModal.setAttribute("aria-hidden", "false");
+  document.body.style.overflow = "hidden";
+}
+function closeFilters() {
+  fModal.classList.remove("open"); fModal.setAttribute("aria-hidden", "true");
+  if (!drawer.classList.contains("open")) document.body.style.overflow = "";
+}
+function drawFilters() {
+  $("#fNav").innerHTML = SECTIONS.map(s => {
+    const n = s.key === "sort" ? 0 : draft[s.key].length;
+    return `<button type="button" class="${s.key === curSec ? "is-on" : ""}" data-sec="${s.key}">${esc(s.label)}${n ? `<b>${n}</b>` : ""}</button>`;
+  }).join("");
+  const s = SEC[curSec];
+  const opts = s.opts.filter(o => !s.search || o.toLowerCase().includes(roleSearch.toLowerCase()));
+  const count = o => s.test ? JOBS.filter(j => matches(j, { ...draft, [s.key]: [o] }, null)).length : null;
+  $("#fPane").innerHTML = `
+    <div class="fpane__head"><h4>${esc(s.label)}</h4>${s.required ? "" : `<button type="button" class="link" id="fClearSec">Clear</button>`}</div>
+    ${s.search ? `<label class="fsearch">${svg('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>')}<input id="fRoleQ" placeholder="Search roles" value="${esc(roleSearch)}"></label>` : ""}
+    <div class="fopts">${opts.map(o => {
+      const on = draft[s.key].includes(o), c = count(o);
+      return `<button type="button" class="fopt${on ? " is-on" : ""}" data-v="${esc(o)}">${esc(o)}${c !== null ? ` <small>${c}</small>` : ""}</button>`;
+    }).join("") || `<p class="muted">No matching roles.</p>`}</div>`;
+  const n = filtered(draft).length;
+  $("#fApply").textContent = `Show ${n} result${n === 1 ? "" : "s"}`;
+  const rq = $("#fRoleQ");
+  if (rq) { rq.addEventListener("input", () => { roleSearch = rq.value; drawFilters(); const r = $("#fRoleQ"); r.focus(); r.setSelectionRange(r.value.length, r.value.length); }); }
+}
+$("#fNav").addEventListener("click", e => {
+  const b = e.target.closest("button[data-sec]");
+  if (b) { curSec = b.dataset.sec; roleSearch = ""; drawFilters(); }
+});
+$("#fPane").addEventListener("click", e => {
+  if (e.target.closest("#fClearSec")) { draft[curSec] = []; drawFilters(); return; }
+  const o = e.target.closest(".fopt");
+  if (!o) return;
+  const s = SEC[curSec], v = o.dataset.v, cur = draft[curSec];
+  if (s.single) draft[curSec] = cur[0] === v && !s.required ? [] : [v];
+  else draft[curSec] = cur.includes(v) ? cur.filter(x => x !== v) : [...cur, v];
+  drawFilters();
+});
+$("#fClearAll").addEventListener("click", () => { draft = DEFAULTS(); draft.status = []; drawFilters(); });
+$("#fApply").addEventListener("click", () => { state = draft; closeFilters(); render(); });
+document.querySelectorAll("[data-fclose]").forEach(b => b.addEventListener("click", closeFilters));
+document.querySelectorAll(".fbtn[data-sec]").forEach(b => b.addEventListener("click", () => openFilters(b.dataset.sec)));
+document.addEventListener("keydown", e => { if (e.key === "Escape" && fModal.classList.contains("open")) closeFilters(); });
 
 // ---- Drawer ----
 const drawer = $("#drawer"), bg = $("#drawerBg");
 const aRole = $("#aRole");
 aRole.innerHTML = `<option value="">Select position</option>` +
-  JOBS.map(j => `<option value="${j.id}">${esc(j.title)}</option>`).join("") +
+  JOBS.filter(isLive).map(j => `<option value="${j.id}">${esc(j.title)}</option>`).join("") +
   `<option value="general">General application</option>`;
 
 // Earliest start date = today
@@ -199,20 +365,22 @@ function openJob(id, pane = "details") {
   if (j) {
     $("#dDept").textContent = j.dept;
     $("#dTitle").textContent = j.title;
-    $("#dMeta").innerHTML = `<span>⌖ ${esc(j.location)}</span><span>👥 ${j.openings} openings</span>`;
+    $("#dMeta").innerHTML = `<span>${IC.pin}${esc(placeText(j))}</span><span>${IC.users}${j.openings} opening${j.openings === 1 ? "" : "s"}</span><span>${IC.hour}${leftText(j)}</span>`;
     $("#pane-details").innerHTML = `
       <div class="facts">
-        <div><small>Work mode</small><strong>${esc(j.mode)}</strong></div>
-        <div><small>Location</small><strong>${esc(j.location)}</strong></div>
-        <div><small>Openings</small><strong>${j.openings}</strong></div>
+        <div><small>Type</small><strong>${esc(j.workplace)}</strong></div>
+        <div><small>Timing</small><strong>${esc(j.timing)}</strong></div>
+        <div><small>Experience</small><strong>${esc(j.experience)}</strong></div>
+      </div>
+      <div class="pay-note"><small>Stipend</small><strong>${stipendText(j)}</strong><span>Performance-based: the final amount depends on your monthly review.</span>
       </div>
       <h4>About the role</h4><p>${esc(j.about)}</p>
       <h4>What you'll do</h4><ul>${j.tasks.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
       <h4>What we're looking for</h4><ul>${j.reqs.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
       <h4>Skills</h4><div class="job__tags">${j.skills.map(s => `<span>${esc(s)}</span>`).join("")}</div>
       <h4>What you'll get</h4><ul><li>Ownership of live client work with a cross-functional team</li><li>Weekly 1:1 reviews with a senior mentor</li><li>Flexible remote and hybrid working</li><li>A clear path to bigger responsibilities</li></ul>
-      <button class="btn btn--primary btn--block" style="margin-top:1.6rem" type="button" id="goApply">Apply for this role</button>`;
-    $("#goApply").addEventListener("click", () => showPane("apply"));
+      ${isLive(j) ? `<button class="btn btn--primary btn--block" style="margin-top:1.6rem" type="button" id="goApply">Apply for this role</button>` : `<p class="closed-note">Applications for this role are closed. Send a general application and we will reach out when a similar role opens.</p>`}`;
+    $("#goApply")?.addEventListener("click", () => showPane("apply"));
     document.querySelector('.drawer__tabs [data-pane="details"]').style.display = "";
   } else {
     // General application

@@ -86,21 +86,23 @@
     <!-- Openings -->
     <section class="section" id="openings">
       <div class="container">
-        <div class="sec-head">
-          <div class="reveal">
-            <p class="eyebrow">Open positions</p>
-            <h2>Find your role</h2>
-            <p class="muted">Browse current openings by team, work mode or skill.</p>
-          </div>
-        </div>
 
-        <div class="jobs-bar reveal">
-          <label class="search"><input type="search" id="q" placeholder="Search roles or skills (e.g. React, Excel)" aria-label="Search roles"></label>
-          <select id="fDept" aria-label="Department"><option value="">All departments</option></select>
-          <select id="fMode" aria-label="Work mode"><option value="">Any work mode</option><option>Remote</option><option>Hybrid</option></select>
+        <div class="jobs-search reveal">
+          <label class="search"><input type="search" id="q" placeholder="Search roles, skills or locations" aria-label="Search roles"></label>
         </div>
-        <div class="chips" id="chips"></div>
-        <div class="jobs-meta"><span id="count"></span><button class="chip" id="reset" type="button">Clear filters</button></div>
+        <div class="cats reveal" id="chips"></div>
+        <div class="fbar reveal">
+          <button type="button" class="fbtn fbtn--main" data-sec="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filters <b id="fCount" hidden></b></button>
+          <button type="button" class="fbtn" data-sec="type">Type <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="fbtn" data-sec="location">Location <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="fbtn" data-sec="timing">Timing <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="fbtn" data-sec="stipend">Stipend <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="fbtn" data-sec="roles">Roles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="fbtn" data-sec="status">Status <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button type="button" class="fbtn fbtn--sort" data-sec="sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><span id="sortLabel">Newest first</span></button>
+        </div>
+        <div class="active-f" id="activeF"></div>
+        <div class="jobs-meta"><span id="count"></span><button class="link" id="reset" type="button">Reset all</button></div>
         <div class="jobs" id="jobs"></div>
         <p class="empty" id="empty">No roles match your filters. Try clearing a filter or searching for something else.</p>
       </div>
@@ -159,6 +161,19 @@
   </footer>
 
   <!-- Job drawer -->
+    <!-- All filters panel -->
+  <div class="fmodal" id="fModal" aria-hidden="true">
+    <div class="fmodal__bg" data-fclose></div>
+    <div class="fmodal__box" role="dialog" aria-modal="true" aria-labelledby="fTitle">
+      <div class="fmodal__head"><h3 id="fTitle">All filters</h3><button type="button" class="fmodal__x" data-fclose aria-label="Close filters">&times;</button></div>
+      <div class="fmodal__body">
+        <nav class="fnav" id="fNav"></nav>
+        <div class="fpane" id="fPane"></div>
+      </div>
+      <div class="fmodal__foot"><button type="button" class="link link--danger" id="fClearAll">Clear all</button><button type="button" class="btn btn--dark" id="fApply">Show results</button></div>
+    </div>
+  </div>
+
   <div class="drawer-bg" id="drawerBg"></div>
   <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle" aria-hidden="true">
     <div class="drawer__head">
