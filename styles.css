@@ -431,19 +431,34 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 /* =========================================================
    Careers page
    ========================================================= */
-.page-hero { position: relative; color: var(--text); background: #f8f7f4; padding: 180px 0 100px; overflow: hidden; text-align: center; }
-.page-hero__inner { position: relative; z-index: 2; }
-.page-hero__inner > * { max-width: 820px; margin-inline: auto; }
-.page-hero h1 { font-size: clamp(2.5rem, 5vw, 4.2rem); }
-.page-hero p:not(.eyebrow):not(.crumbs) { color: var(--muted); font-size: 1.15rem; margin: 1.4rem auto 2.2rem; max-width: 680px; }
-.page-hero .eyebrow { display: block; }
-.crumbs { font-size: .9rem; color: var(--muted); margin-bottom: 1.2rem; }
-.crumbs a:hover { color: var(--ink); }
+.page-hero { position: relative; color: #bdb9b0; background: var(--dark); padding: 150px 0 80px; overflow: hidden; }
+.page-hero__inner { position: relative; z-index: 2; display: grid; grid-template-columns: 1.35fr .65fr; gap: 5rem; align-items: end; }
+.page-hero h1 { font-size: clamp(2.4rem, 4.6vw, 4rem); color: #fff; }
+.page-hero .grad-text { color: var(--lime); background: none; padding: 0; }
+.page-hero__lead { font-size: 1.12rem; margin: 1.4rem 0 2.2rem; max-width: 560px; }
+.crumbs { font-size: .88rem; color: #8a867d; margin-bottom: 2.2rem; }
+.crumbs a:hover { color: #fff; }
+.hero-facts { border-left: 1px solid rgba(255, 255, 255, .14); padding-left: 2.2rem; display: grid; gap: 1.4rem; }
+.hero-facts dt { font-size: .74rem; text-transform: uppercase; letter-spacing: .14em; color: #8a867d; }
+.hero-facts dd { color: #fff; font: 500 1.15rem/1.4 "Space Grotesk", sans-serif; margin-top: .2rem; }
+
+/* programme overview (editorial) */
+.program__inner { display: grid; grid-template-columns: .95fr 1.05fr; gap: 5rem; align-items: center; }
+.program__img { width: 100%; aspect-ratio: 5 / 4; object-fit: cover; border-radius: 6px; }
+.program__copy h2 { margin-bottom: 1.4rem; }
+.program__copy p:not(.eyebrow) { font-size: 1.05rem; margin-bottom: 1.1rem; max-width: 560px; }
+.btn--square { margin-top: 1rem; border-radius: 4px; border: 1.5px solid var(--ink); color: var(--ink); background: transparent; text-transform: uppercase; letter-spacing: .1em; font-size: .82rem; font-weight: 600; padding: .95rem 1.8rem; }
+.btn--square:hover { background: var(--ink); color: #fff; }
+@media (max-width: 900px) {
+  .page-hero__inner, .program__inner { grid-template-columns: 1fr; gap: 2.8rem; }
+  .hero-facts { grid-template-columns: 1fr 1fr; border-left: 0; padding-left: 0; border-top: 1px solid rgba(255, 255, 255, .14); padding-top: 1.8rem; }
+}
 
 .life { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.2rem; }
 .life__item { padding: 1.8rem; border-radius: 22px; background: #fff; border: 1px solid var(--line); transition: .35s var(--ease); }
 .life__item:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
-.life__item i { font-style: normal; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--lime); color: var(--ink); font-size: 1.2rem; margin-bottom: 1.1rem; }
+.life__item i { font-style: normal; display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: var(--lime); color: var(--ink); margin-bottom: 1.1rem; }
+.life__item i svg { width: 24px; height: 24px; }
 .life__item p { font-size: .92rem; color: var(--muted); margin-top: .4rem; }
 
 .jobs-bar { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: .8rem; background: #fff; padding: .8rem; border-radius: 22px; box-shadow: var(--shadow); border: 1px solid var(--line); margin-bottom: 1.6rem; }
@@ -563,7 +578,7 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
   .nav-toggle.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
   .section { padding: 5rem 0; }
   .hero { padding: 112px 0 70px; }
-  .page-hero { padding: 140px 0 70px; }
+  .page-hero { padding: 120px 0 60px; }
   .cta { padding: 3.5rem 1.6rem; }
 }
 @media (max-width: 640px) {
