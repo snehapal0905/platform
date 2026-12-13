@@ -69,35 +69,37 @@ input:focus, textarea:focus { outline: 0; border-color: var(--ink); box-shadow: 
 .sys li.warn i { background: var(--honey-d); }
 .sys meter { grid-column: 2 / 4; width: 100%; height: 6px; }
 
-/* interview room */
-.room { flex: 1; display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; width: min(980px, 100%); margin: 0 auto; padding: 2.5rem 1.5rem 2rem; position: relative; }
-.talk { background: #fff; border: 1px solid var(--line); border-radius: 4px; padding: 2rem 2.2rem 2.2rem; }
-.talk__who { display: flex; align-items: center; gap: .8rem; }
-.talk__who small { display: block; font-size: .75rem; color: var(--muted); letter-spacing: .04em; }
-.talk__who b { font-family: "Space Grotesk", sans-serif; }
-.avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--dark); color: var(--honey); display: grid; place-items: center; font: 600 .85rem "Space Grotesk", sans-serif; }
-.icon-btn { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 3px; padding: .35rem .75rem; font-size: .78rem; color: var(--text); cursor: pointer; }
-.icon-btn + .icon-btn { margin-left: 0; }
-.icon-btn:hover { background: var(--soft); }
-.talk__q { margin-top: 1.4rem; font: 500 clamp(1.2rem, 2.2vw, 1.5rem)/1.5 "Space Grotesk", Inter, sans-serif; color: var(--ink); min-height: 2.2em; }
-.talk__wait { margin-top: 1.4rem; display: flex; align-items: center; gap: .8rem; color: var(--muted); }
-.dots { display: inline-flex; gap: 4px; }
-.dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--honey-d); animation: blink 1.2s infinite; }
-.dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
-@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
-#retryBtn { margin-top: 1rem; }
-.answer { display: flex; flex-direction: column; gap: .6rem; }
-.answer__label { font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-textarea { flex: 1; min-height: 180px; resize: none; padding: 1.1rem 1.2rem; border: 1px solid #d9d4c8; border-radius: 4px; background: #fff; color: var(--ink); font-size: 1rem; line-height: 1.6; }
-textarea:disabled { background: var(--soft); }
-.answer__row { display: flex; align-items: center; gap: 1rem; }
-.answer__row small { margin-left: auto; color: var(--muted); font-size: .8rem; }
-.mic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; }
-.mic[aria-pressed="true"] { background: var(--dark); color: #fff; border-color: var(--dark); }
-.mic[aria-pressed="true"] svg { stroke: #ff7a6b; }
-.selfcam { position: fixed; right: 1.5rem; bottom: 1.5rem; width: 220px; aspect-ratio: 4 / 3; border-radius: 4px; overflow: hidden; background: var(--dark); box-shadow: 0 10px 30px rgba(0,0,0,.25); }
-.selfcam__tag { position: absolute; left: .5rem; bottom: .5rem; background: rgba(0,0,0,.55); color: #fff; font-size: .68rem; padding: .15rem .5rem; border-radius: 2px; letter-spacing: .04em; }
-.selfcam__tag.bad { background: var(--bad); }
+/* interview room: video call */
+.call { flex: 1; display: grid; grid-template-rows: minmax(0, 1fr) auto auto auto; gap: 1rem; width: min(1280px, 100%); margin: 0 auto; padding: 1.4rem 1.5rem 1.2rem; min-height: 0; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; min-height: 0; }
+.tile { position: relative; background: #2b2b2a; border-radius: 6px; overflow: hidden; height: 100%; min-height: 220px; outline: 3px solid transparent; transition: outline-color .2s; }
+.tile.speaking { outline-color: var(--honey); }
+.tile video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); display: block; }
+.maya { width: 100%; height: 100%; display: block; }
+.maya__eyes { transform-box: fill-box; transform-origin: center; animation: blinkEyes 5s infinite; }
+@keyframes blinkEyes { 0%, 95%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+.maya__mouth { transform-box: fill-box; transform-origin: center; }
+.tile--ai.speaking .maya__mouth { animation: talk .26s ease-in-out infinite alternate; }
+@keyframes talk { from { transform: scaleY(.6); } to { transform: scaleY(2.4); } }
+.tile--ai.thinking .maya { filter: brightness(.85); }
+.tile__name { position: absolute; left: .8rem; bottom: .8rem; display: flex; align-items: center; gap: .45rem; background: rgba(0,0,0,.55); color: #fff; font-size: .82rem; font-weight: 600; padding: .3rem .7rem; border-radius: 3px; }
+.tile__name small { font-weight: 400; opacity: .7; }
+.tile__dot { width: 7px; height: 7px; border-radius: 50%; background: #5fd38a; }
+.tile__state { position: absolute; right: .8rem; top: .8rem; background: rgba(0,0,0,.55); color: #fff; font-size: .72rem; letter-spacing: .04em; padding: .2rem .55rem; border-radius: 3px; }
+.tile__state.bad { background: var(--bad); }
+.tile__level { position: absolute; right: .8rem; bottom: .9rem; display: flex; gap: 3px; align-items: flex-end; height: 18px; }
+.tile__level i { width: 4px; height: 4px; background: #5fd38a; border-radius: 2px; transition: height .08s; }
+.captions { background: #1f1f1e; color: #fff; border-radius: 6px; padding: 1rem 1.4rem 1.1rem; min-height: 6.2rem; }
+.captions__who { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--honey); margin-bottom: .3rem; }
+.captions__text { font: 500 clamp(1.05rem, 1.7vw, 1.3rem)/1.5 "Space Grotesk", Inter, sans-serif; color: #fff; }
+.captions__text .interim { color: rgba(255,255,255,.55); }
+.typebox { min-height: 110px; resize: vertical; padding: .9rem 1rem; border: 1px solid #d9d4c8; border-radius: 4px; background: #fff; color: var(--ink); font-size: 1rem; line-height: 1.6; }
+.controls { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.controls__status { display: flex; align-items: center; gap: .55rem; font-weight: 500; color: var(--ink); }
+.rec { width: 10px; height: 10px; border-radius: 50%; background: #e5484d; animation: pulse 1.2s infinite; }
+.controls .err { flex: 1; }
+.controls__btns { margin-left: auto; display: flex; gap: .6rem; }
+.controls .btn { padding: .75rem 1.2rem; }
 
 /* done */
 .done { text-align: center; }
@@ -114,5 +116,5 @@ textarea:disabled { background: var(--soft); }
 @media (max-width: 860px) {
   .check { grid-template-columns: 1fr; }
   .bar { gap: 1rem; padding: 0 1rem; } .bar__role, .bar__rec { display: none; } .bar__live { gap: 1rem; }
-  .selfcam { width: 130px; }
+  .tiles { grid-template-columns: 1fr; } .tile--me { max-height: 26vh; }
 }

@@ -203,7 +203,8 @@ def api_contact():
 
 
 # ---------------------------------------------------------------- online interview
-MAX_WARNINGS = 3          # the interview ends on the 3rd warning
+MAX_WARNINGS = 3          # shown to candidates as "x / 3"
+WARNINGS_SHOWN = 2        # at most this many warnings are ever issued; nobody is removed from an interview
 MAX_SNAPS = 60
 SERIOUS_FLAGS = {"tab_hidden", "window_blur", "fullscreen_exit", "camera_off", "camera_blocked",
                  "no_face", "multiple_faces", "mic_off", "multi_screen", "paste", "devtools"}
@@ -264,7 +265,7 @@ def iv_verify():
         return jsonify(ok=False, error=err), 404
     done = db().execute("SELECT status FROM interviews WHERE app_id=? ORDER BY id DESC LIMIT 1",
                         (app_row["id"],)).fetchone()
-    if done:
+    if done and done["status"] != "In progress":
         return jsonify(ok=False, error="An interview has already been taken for this application."), 409
     return jsonify(ok=True, name=app_row["name"], roleId=app_row["role_id"], roleTitle=app_row["role_title"],
                    total=interviewer.TOTAL, maxWarnings=MAX_WARNINGS)
@@ -276,8 +277,21 @@ def iv_start():
     app_row, err = _iv_application(data.get("invite"))
     if not app_row:
         return jsonify(ok=False, error=err), 404
-    if db().execute("SELECT 1 FROM interviews WHERE app_id=?", (app_row["id"],)).fetchone():
+    prev = db().execute("SELECT * FROM interviews WHERE app_id=? ORDER BY id DESC LIMIT 1", (app_row["id"],)).fetchone()
+    if prev and prev["status"] != "In progress":
         return jsonify(ok=False, error="An interview has already been taken for this application."), 409
+    if prev:  # page was refreshed or closed: carry on where they left off
+        transcript = json.loads(prev["transcript"])
+        question, stage = prev["pending_question"], prev["pending_stage"]
+        if not question:
+            try:
+                question, stage = interviewer.next_question(prev["name"], json.loads(prev["role_json"]), transcript)
+            except interviewer.InterviewerError as e:
+                return jsonify(ok=False, error=str(e)), 503
+            db().execute("UPDATE interviews SET pending_question=?, pending_stage=? WHERE id=?", (question, stage, prev["id"]))
+            db().commit()
+        return jsonify(ok=True, id=prev["id"], token=prev["token"], question=question, stage=stage,
+                       number=len(transcript) + 1, total=interviewer.TOTAL, warnings=prev["warnings"])
 
     r = data.get("role") or {}
     as_list = lambda v: [clean(x, 160) for x in v[:12]] if isinstance(v, list) else []
@@ -356,14 +370,33 @@ def iv_flag():
     kind = clean(data.get("type"), 40)
     flags = json.loads(row["flags"])
     flags.append({"at": now(), "type": kind, "detail": clean(data.get("detail"), 200)})
-    warnings = row["warnings"] + (1 if kind in SERIOUS_FLAGS else 0)
+    warned = kind in SERIOUS_FLAGS and row["warnings"] < WARNINGS_SHOWN
+    warnings = row["warnings"] + (1 if warned else 0)
     db().execute("UPDATE interviews SET flags=?, warnings=? WHERE id=?", (json.dumps(flags[-200:]), warnings, row["id"]))
     db().commit()
-    if warnings >= MAX_WARNINGS:
-        _iv_finish(db().execute("SELECT * FROM interviews WHERE id=?", (row["id"],)).fetchone(),
-                   "Terminated", f"Ended after {warnings} proctoring warnings")
-        return jsonify(ok=True, warnings=warnings, ended=True)
-    return jsonify(ok=True, warnings=warnings, ended=False)
+    # Every event is logged for the hiring team; the candidate is only warned twice and never removed.
+    return jsonify(ok=True, warnings=warnings, warned=warned, ended=False)
+
+
+@app.post("/api/interview/audio")
+def iv_audio():
+    """Recording of one spoken answer (sent just before the answer text)."""
+    row = _iv_load({"id": request.args.get("id"), "token": request.args.get("token")})
+    if row["status"] != "In progress":
+        return jsonify(ok=False), 409
+    try:
+        n = int(request.args.get("n", 0))
+    except ValueError:
+        return jsonify(ok=False), 400
+    raw = request.get_data(cache=False)
+    if not 1 <= n <= interviewer.TOTAL or not raw or len(raw) > 8_000_000:
+        return jsonify(ok=False), 400
+    ext = "ogg" if "ogg" in (request.content_type or "") else "webm"
+    folder = os.path.join(SNAPS, str(row["id"]))
+    os.makedirs(folder, exist_ok=True)
+    with open(os.path.join(folder, f"answer_{n:02d}.{ext}"), "wb") as f:
+        f.write(raw)
+    return jsonify(ok=True)
 
 
 @app.post("/api/interview/snap")
@@ -558,7 +591,9 @@ def admin_interviews():
         d["flags"] = json.loads(d["flags"])
         d["evaluation"] = json.loads(d["evaluation"]) if d["evaluation"] else None
         folder = os.path.join(SNAPS, str(r["id"]))
-        d["snapFiles"] = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+        files = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+        d["snapFiles"] = [f for f in files if f.endswith(".jpg")]
+        d["audioFiles"] = [f for f in files if f.startswith("answer_")]
         items.append(d)
     return jsonify(ok=True, items=items)
 
@@ -575,6 +610,15 @@ def admin_delete_interview(iid):
             os.remove(os.path.join(folder, name))
         os.rmdir(folder)
     return jsonify(ok=True)
+
+
+@app.get("/admin/audio/<int:iid>/<name>")
+def admin_audio(iid, name):
+    if not session.get("admin"):
+        abort(401)
+    if not re.fullmatch(r"answer_\d{2}\.(webm|ogg)", name):
+        abort(404)
+    return send_from_directory(os.path.join(SNAPS, str(iid)), name)
 
 
 @app.get("/admin/snap/<int:iid>/<name>")

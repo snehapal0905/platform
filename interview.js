@@ -1,7 +1,8 @@
 // =========================================================
 // Zenithal Labs Interviewer: candidate side.
 // Sign in -> rules & system check -> proctored interview -> done.
-// The questions come from the server (Claude); this file runs the room
+// Maya (the AI interviewer) speaks each question; answers are recorded and captioned.
+// The questions come from the server; this file runs the room
 // and the proctoring: camera, microphone, full screen, focus, screens.
 // =========================================================
 const $ = s => document.querySelector(s);
@@ -13,9 +14,9 @@ const S = {
   invite: "", name: "", roleId: "", roleTitle: "", total: 8, maxWarnings: 3,
   id: null, token: null, stream: null, number: 0, question: "", stage: "intro",
   warnings: 0, live: false, busy: false, ended: false,
-  timer: null, left: ANSWER_SECONDS, qStarted: 0, voice: true, lastFlag: {}, intervals: [],
+  timer: null, left: ANSWER_SECONDS, qStarted: 0, lastFlag: {}, intervals: [],
+  phase: "", typing: false, recorder: null, chunks: [],
 };
-const STAGE = { intro: "Introduction", role: "Role questions", closing: "Final question" };
 
 const show = id => ["#vSignin", "#vCheck", "#vRoom", "#vDone"].forEach(v => ($(v).hidden = v !== id));
 
@@ -128,8 +129,9 @@ $("#startBtn").addEventListener("click", async () => {
   $("#liveBar").hidden = false;
   $("#barRole").textContent = S.roleTitle;
   $("#roomVideo").srcObject = S.stream;
-  setWaiting(true, "Connecting you to the interviewer");
-  $("#answer").disabled = true; $("#submitBtn").disabled = true;
+  levelMeter(S.stream.getAudioTracks()[0]);
+  phase("thinking");
+  caption("Maya", "Joining the call…");
 
   const out = await post("/api/interview/start", {
     invite: S.invite,
@@ -137,7 +139,6 @@ $("#startBtn").addEventListener("click", async () => {
   }).catch(() => ({ error: "Network error. Please try again." }));
 
   if (!out.ok) {
-    setWaiting(false);
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
     show("#vCheck"); $("#liveBar").hidden = true;
     $("#checkErr").textContent = out.error || "Could not start the interview.";
@@ -145,29 +146,56 @@ $("#startBtn").addEventListener("click", async () => {
     return;
   }
   S.id = out.id; S.token = out.token; S.live = true;
+  if (out.warnings) { S.warnings = out.warnings; $("#warnCount").textContent = `${S.warnings} / ${S.maxWarnings}`; $("#warnCount").classList.add("hit"); }
   startProctoring();
   snap("start");
   askQuestion(out);
 });
 
-// ------------------------------------------------------------- interview flow
-function setWaiting(on, text = "Preparing the next question") {
-  $("#waiting").hidden = !on;
-  $("#waitText").textContent = text;
-  if (on) $("#question").textContent = "";
+// ------------------------------------------------------------- the call
+// Phases: speaking (Maya reads the question) -> listening (candidate answers, recorded) -> thinking.
+function phase(p) {
+  S.phase = p;
+  $("#aiTile").classList.toggle("speaking", p === "speaking");
+  $("#aiTile").classList.toggle("thinking", p === "thinking");
+  $("#meTile").classList.toggle("speaking", p === "listening");
+  $("#aiState").textContent = { speaking: "Speaking", listening: "Listening", thinking: "Thinking" }[p] || "";
+  $("#recDot").hidden = p !== "listening";
+  $("#phaseText").textContent = {
+    speaking: "Maya is asking the question",
+    listening: S.typing ? "Type your answer, then press Finish answer" : "Recording your answer. Press Finish answer when you're done",
+    thinking: "Please wait",
+  }[p];
+  $("#submitBtn").disabled = p !== "listening";
+  $("#repeatBtn").disabled = p !== "listening";
+  $("#answer").disabled = p !== "listening";
+}
+
+function caption(who, text, interim = "") {
+  $("#capWho").textContent = who;
+  const el = $("#capText");
+  el.textContent = text;
+  if (interim) { const s = document.createElement("span"); s.className = "interim"; s.textContent = (text ? " " : "") + interim; el.appendChild(s); }
 }
 
 function askQuestion(q) {
-  setWaiting(false);
   $("#roomErr").textContent = ""; $("#retryBtn").hidden = true;
   S.number = q.number; S.question = q.question; S.stage = q.stage;
-  $("#question").textContent = q.question;
   $("#qNum").textContent = `${q.number} / ${q.total}`;
-  $("#stageLabel").textContent = STAGE[q.stage] || "Interview";
-  $("#answer").value = ""; countWords();
-  $("#answer").disabled = false; $("#submitBtn").disabled = false;
-  $("#answer").focus();
-  speak(q.question);
+  $("#answer").value = "";
+  $("#qTime").textContent = "3:00"; $("#qTime").classList.remove("low");
+  phase("speaking");
+  caption("Maya", q.question);
+  speak(q.question, startListening);
+}
+
+function startListening() {
+  if (S.ended || S.phase !== "speaking") return;
+  phase("listening");
+  caption("You", "", S.typing ? "" : "Start speaking…");
+  startRecording();
+  if (!S.typing) startDictation();
+  else $("#answer").focus();
   startTimer();
 }
 
@@ -187,16 +215,18 @@ function startTimer() {
 }
 
 async function submit(timeUp = false) {
-  if (S.busy || S.ended) return;
+  if (S.busy || S.ended || S.phase !== "listening") return;
   const answer = $("#answer").value.trim();
-  if (!answer && !timeUp) { $("#roomErr").textContent = "Write or speak an answer before submitting."; return; }
+  if (!answer && !timeUp) { $("#roomErr").textContent = "We didn't catch an answer yet. Speak, or press Type instead."; return; }
   S.busy = true;
-  clearInterval(S.timer); stopDictation(); speechSynthesis.cancel();
-  $("#answer").disabled = true; $("#submitBtn").disabled = true;
-  const last = S.number >= S.total;
-  setWaiting(true, last ? "Wrapping up your interview. This can take up to a minute" : "Preparing the next question");
+  clearInterval(S.timer); stopDictation();
+  const seconds = Math.round((Date.now() - S.qStarted) / 1000);
+  phase("thinking");
+  caption("You", answer || "(no answer)");
+  const audio = await stopRecording();
+  if (audio) await uploadAudio(S.number, audio);
 
-  const out = await post("/api/interview/answer", auth({ answer, seconds: Math.round((Date.now() - S.qStarted) / 1000) }))
+  const out = await post("/api/interview/answer", auth({ answer, seconds }))
     .catch(() => ({ retry: true, error: "Network error." }));
   S.busy = false;
   if (out.done) return finish("complete");
@@ -206,13 +236,11 @@ async function submit(timeUp = false) {
 }
 
 function showRetry(msg) {
-  setWaiting(false);
   $("#roomErr").textContent = (msg || "Something went wrong.") + " Your answer was saved.";
   $("#retryBtn").hidden = false;
 }
 $("#retryBtn").addEventListener("click", async () => {
   $("#retryBtn").hidden = true; $("#roomErr").textContent = "";
-  setWaiting(true);
   const out = await post("/api/interview/next", auth()).catch(() => ({ error: "Network error." }));
   if (out.ok) askQuestion(out);
   else if (out.ended) finish("ended", out.error);
@@ -221,34 +249,75 @@ $("#retryBtn").addEventListener("click", async () => {
 
 $("#submitBtn").addEventListener("click", () => submit());
 $("#answer").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) submit(); });
-const countWords = () => { const n = ($("#answer").value.trim().match(/\S+/g) || []).length; $("#charCount").textContent = `${n} word${n === 1 ? "" : "s"}`; };
-$("#answer").addEventListener("input", countWords);
+$("#answer").addEventListener("input", () => { if (S.phase === "listening") caption("You", $("#answer").value); });
+$("#repeatBtn").addEventListener("click", () => {
+  if (S.phase !== "listening") return;
+  stopDictation();
+  caption("Maya", S.question);
+  speak(S.question, () => { if (S.phase !== "listening") return; caption("You", $("#answer").value); if (!S.typing) startDictation(); });
+});
+$("#typeBtn").addEventListener("click", () => {
+  S.typing = !S.typing;
+  $("#answer").hidden = !S.typing;
+  $("#typeBtn").textContent = S.typing ? "Speak instead" : "Type instead";
+  if (S.phase !== "listening") return;
+  phase("listening");
+  if (S.typing) { stopDictation(); $("#answer").focus(); }
+  else startDictation();
+});
 
-// ------------------------------------------------------------- voice
+// ------------------------------------------------------------- Maya's voice
 function pickVoice() {
-  const vs = speechSynthesis.getVoices();
-  return vs.find(v => /en-IN/i.test(v.lang)) || vs.find(v => /en-(GB|US)/i.test(v.lang) && /female|zira|samantha|google/i.test(v.name)) || vs.find(v => /^en/i.test(v.lang));
+  const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
+  const female = /neerja|heera|swara|aria|jenny|zira|samantha|female|susan|hazel|libby|sonia|natasha|google uk english female/i;
+  return vs.find(v => /en-IN/i.test(v.lang) && female.test(v.name))
+      || vs.find(v => female.test(v.name))
+      || vs.find(v => /en-IN/i.test(v.lang)) || vs[0];
 }
-function speak(text) {
-  if (!S.voice || !("speechSynthesis" in window)) return;
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+
+function speak(text, done) {
+  let finished = false;
+  const end = () => { if (!finished) { finished = true; clearTimeout(guard); done && done(); } };
+  // fallback if the browser can't speak or never reports the end
+  const guard = setTimeout(end, 2500 + text.split(/\s+/).length * 420);
+  if (!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
   const v = pickVoice(); if (v) u.voice = v;
-  u.rate = 0.98;
+  u.rate = 0.97; u.pitch = 1.05;
+  u.onend = end; u.onerror = end;
   speechSynthesis.speak(u);
 }
-$("#repeatBtn").addEventListener("click", () => { const was = S.voice; S.voice = true; speak(S.question); S.voice = was; });
-$("#voiceBtn").addEventListener("click", () => {
-  S.voice = !S.voice;
-  $("#voiceBtn").textContent = S.voice ? "Voice on" : "Voice off";
-  $("#voiceBtn").setAttribute("aria-pressed", S.voice);
-  if (!S.voice) speechSynthesis.cancel();
-});
+
+// ------------------------------------------------------------- recording + live captions
+function startRecording() {
+  S.chunks = [];
+  if (!window.MediaRecorder) return;
+  try {
+    const type = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg"].find(t => MediaRecorder.isTypeSupported(t)) || "";
+    S.recorder = new MediaRecorder(new MediaStream(S.stream.getAudioTracks()), type ? { mimeType: type, audioBitsPerSecond: 32000 } : {});
+    S.recorder.ondataavailable = e => { if (e.data && e.data.size) S.chunks.push(e.data); };
+    S.recorder.start(1000);
+  } catch { S.recorder = null; }
+}
+function stopRecording() {
+  return new Promise(resolve => {
+    const r = S.recorder; S.recorder = null;
+    if (!r || r.state === "inactive") return resolve(null);
+    r.onstop = () => resolve(S.chunks.length ? new Blob(S.chunks, { type: r.mimeType || "audio/webm" }) : null);
+    try { r.stop(); } catch { resolve(null); }
+  });
+}
+async function uploadAudio(number, blob) {
+  if (blob.size > 8e6) return;
+  await fetch(`/api/interview/audio?id=${encodeURIComponent(S.id)}&token=${encodeURIComponent(S.token)}&n=${number}`,
+    { method: "POST", headers: { "Content-Type": blob.type || "audio/webm" }, body: blob }).catch(() => {});
+}
 
 let rec = null, recBase = "";
 function startDictation() {
-  if (!Recognition) return;
-  speechSynthesis.cancel();
+  if (!Recognition || rec) return;
   rec = new Recognition();
   rec.lang = "en-IN"; rec.continuous = true; rec.interimResults = true;
   recBase = $("#answer").value.replace(/\s*$/, "");
@@ -258,22 +327,37 @@ function startDictation() {
       const t = e.results[i][0].transcript;
       if (e.results[i].isFinal) finalText += t; else interim += t;
     }
-    $("#answer").value = [recBase, finalText.trim(), interim.trim()].filter(Boolean).join(" ");
-    countWords();
+    $("#answer").value = [recBase, finalText.trim()].filter(Boolean).join(" ");
+    caption("You", $("#answer").value, interim.trim());
   };
-  rec.onend = () => { if (rec && $("#micBtn").getAttribute("aria-pressed") === "true" && !$("#answer").disabled) { recBase = $("#answer").value; try { rec.start(); } catch {} } };
-  rec.onerror = e => { if (e.error === "not-allowed") stopDictation(); };
-  try { rec.start(); } catch { return; }
-  $("#micBtn").setAttribute("aria-pressed", "true");
-  $("#micBtn span").textContent = "Stop speaking";
+  rec.onend = () => {
+    if (rec && S.phase === "listening" && !S.typing) { recBase = $("#answer").value; try { rec.start(); } catch {} }
+  };
+  rec.onerror = e => { if (e.error === "not-allowed") { stopDictation(); $("#typeBtn").click(); } };
+  try { rec.start(); } catch { rec = null; }
 }
 function stopDictation() {
-  $("#micBtn").setAttribute("aria-pressed", "false");
-  $("#micBtn span").textContent = "Speak answer";
   if (rec) { const r = rec; rec = null; try { r.stop(); } catch {} }
 }
-if (!Recognition) $("#micBtn").hidden = true;
-$("#micBtn").addEventListener("click", () => ($("#micBtn").getAttribute("aria-pressed") === "true" ? stopDictation() : startDictation()));
+if (!Recognition) { S.typing = true; $("#answer").hidden = false; $("#typeBtn").hidden = true; }
+
+function levelMeter(track) {
+  try {
+    const ctx = new AudioContext();
+    const an = ctx.createAnalyser(); an.fftSize = 256;
+    ctx.createMediaStreamSource(new MediaStream([track])).connect(an);
+    const buf = new Uint8Array(an.fftSize), bars = [...document.querySelectorAll("#meLevel i")];
+    const tick = () => {
+      if (S.ended) return ctx.close();
+      an.getByteTimeDomainData(buf);
+      let peak = 0; for (const x of buf) peak = Math.max(peak, Math.abs(x - 128));
+      const lvl = Math.min(1, peak / 45);
+      bars.forEach((b, i) => (b.style.height = `${4 + lvl * (10 + i * 4) * (0.7 + Math.random() * 0.3)}px`));
+      requestAnimationFrame(tick);
+    };
+    tick();
+  } catch { /* cosmetic */ }
+}
 
 // ------------------------------------------------------------- proctoring
 const RULES = {
@@ -305,22 +389,20 @@ async function flag(type, detail = "") {
     $("#warnCount").textContent = `${S.warnings} / ${S.maxWarnings}`;
     $("#warnCount").classList.toggle("hit", S.warnings > 0);
   }
-  if (out.ended) return finish("ended", `The interview was ended after ${S.maxWarnings} warnings.`);
-  showWarning(type);
+  if (out.warned) showWarning(type);
 }
 
 function showWarning(type) {
   const [title, text] = RULES[type] || ["Rule broken", ""];
   $("#warnStep").textContent = `Warning ${S.warnings} of ${S.maxWarnings}`;
   $("#warnTitle").textContent = title;
-  $("#warnText").textContent = `${text} At ${S.maxWarnings} warnings the interview ends automatically.`;
+  $("#warnText").textContent = `${text} At ${S.maxWarnings} warnings the interview ends automatically.`;  // deterrent only
   $("#warn").hidden = false;
   $("#warnBtn").focus();
 }
 $("#warnBtn").addEventListener("click", async () => {
   if (!document.fullscreenElement) { try { await document.documentElement.requestFullscreen(); } catch { return; } }
   $("#warn").hidden = true;
-  $("#answer").focus();
 });
 
 function startProctoring() {
@@ -339,11 +421,8 @@ function startProctoring() {
     }
   });
 
-  // leaving the page ends the interview
+  // leaving the page: ask first; reopening the link continues the interview
   window.addEventListener("beforeunload", e => { if (S.live && !S.ended) { e.preventDefault(); e.returnValue = ""; } });
-  window.addEventListener("pagehide", () => {
-    if (S.live && !S.ended) navigator.sendBeacon("/api/interview/end", new Blob([JSON.stringify(auth({ reason: "Closed or refreshed the interview page" }))], { type: "application/json" }));
-  });
 
   // camera and microphone tracks
   const v = S.stream.getVideoTracks()[0], a = S.stream.getAudioTracks()[0];
@@ -398,7 +477,7 @@ function snap(label) {
 function finish(kind, reason = "") {
   S.ended = true; S.live = false;
   clearInterval(S.timer); S.intervals.forEach(clearInterval);
-  stopDictation(); speechSynthesis.cancel();
+  stopDictation(); speechSynthesis.cancel(); stopRecording();
   if (S.stream) S.stream.getTracks().forEach(t => t.stop());
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $("#warn").hidden = true; $("#liveBar").hidden = true;

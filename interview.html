@@ -17,7 +17,7 @@
   <div class="bar__live" id="liveBar" hidden>
     <span class="bar__role" id="barRole"></span>
     <span class="bar__item"><small>Question</small><b id="qNum">1 / 8</b></span>
-    <span class="bar__item"><small>Time left</small><b id="qTime">3:00</b></span>
+    <span class="bar__item"><small>Answer time</small><b id="qTime">3:00</b></span>
     <span class="bar__item"><small>Warnings</small><b id="warnCount">0 / 3</b></span>
     <span class="bar__rec"><i></i>Proctored</span>
   </div>
@@ -48,7 +48,7 @@
         <li><b>One screen only.</b> Disconnect any extra monitors.</li>
         <li><b>No copy-paste,</b> notes, search engines or AI tools.</li>
         <li>Photos are taken from your camera during the interview for verification.</li>
-        <li>Each rule break is a warning. <b>The interview ends automatically at <span id="ruleMax">3</span> warnings.</b> Refreshing or closing the page also ends it.</li>
+        <li>Each rule break is a warning. <b>The interview ends automatically at <span id="ruleMax">3</span> warnings.</b></li>
       </ol>
 
       <label class="agree"><input type="checkbox" id="agree"> I have read the rules and agree to be monitored during this interview.</label>
@@ -69,32 +69,62 @@
   </section>
 </main>
 
-<!-- 3. Interview room -->
-<main class="room" id="vRoom" hidden>
-  <section class="talk">
-    <div class="talk__who">
-      <span class="avatar" aria-hidden="true">ZL</span>
-      <div><b>Interviewer</b><small id="stageLabel">Introduction</small></div>
-      <button class="icon-btn" type="button" id="repeatBtn" title="Read the question aloud again">Repeat</button>
-      <button class="icon-btn" type="button" id="voiceBtn" aria-pressed="true" title="Turn the interviewer's voice on or off">Voice on</button>
-    </div>
-    <p class="talk__q" id="question" aria-live="polite"></p>
-    <p class="talk__wait" id="waiting" hidden><span class="dots"><i></i><i></i><i></i></span><span id="waitText">Preparing the next question</span></p>
+<!-- 3. Interview room (video-call layout) -->
+<main class="call" id="vRoom" hidden>
+  <div class="tiles">
+    <section class="tile tile--ai" id="aiTile" aria-label="AI interviewer">
+      <svg class="maya" viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <radialGradient id="mBg" cx="50%" cy="38%" r="70%"><stop offset="0" stop-color="#4a4740"/><stop offset="1" stop-color="#2b2b2a"/></radialGradient>
+        </defs>
+        <rect width="400" height="400" fill="url(#mBg)"/>
+        <path d="M128 172 C118 92 168 66 204 68 C256 70 288 108 278 176 C288 236 280 268 262 290 L250 236 L150 236 L138 290 C120 266 116 224 128 172 Z" fill="#2a1d17"/>
+        <path d="M86 400 C92 318 138 280 200 274 C262 280 308 318 314 400 Z" fill="#323a46"/>
+        <path d="M172 276 L200 330 L228 276 Z" fill="#f2ede4"/>
+        <path d="M160 282 L200 360 L240 282 L252 290 L200 400 L148 290 Z" fill="#283039"/>
+        <rect x="181" y="224" width="38" height="56" rx="14" fill="#d9a07b"/>
+        <ellipse cx="139" cy="178" rx="10" ry="16" fill="#dfa883"/>
+        <ellipse cx="261" cy="178" rx="10" ry="16" fill="#dfa883"/>
+        <circle cx="139" cy="199" r="4.5" fill="#ffcd5c"/><circle cx="261" cy="199" r="4.5" fill="#ffcd5c"/>
+        <ellipse cx="200" cy="168" rx="61" ry="76" fill="#e8b48f"/>
+        <path d="M140 156 C140 102 178 82 210 86 C248 90 270 118 264 166 C252 128 222 112 190 118 C166 122 150 136 140 156 Z" fill="#2a1d17"/>
+        <path d="M166 152 Q178 145 190 151" stroke="#3a2a22" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <path d="M210 151 Q222 145 234 152" stroke="#3a2a22" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+        <g class="maya__eyes"><ellipse cx="178" cy="170" rx="6" ry="7" fill="#2a1d17"/><ellipse cx="222" cy="170" rx="6" ry="7" fill="#2a1d17"/>
+          <circle cx="180" cy="168" r="1.8" fill="#fff"/><circle cx="224" cy="168" r="1.8" fill="#fff"/></g>
+        <circle cx="166" cy="196" r="10" fill="#e48f7f" opacity=".25"/><circle cx="234" cy="196" r="10" fill="#e48f7f" opacity=".25"/>
+        <path d="M199 178 Q195 196 203 198" stroke="#c98b68" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <g class="maya__mouth"><ellipse cx="200" cy="215" rx="13" ry="4" fill="#a8434a"/><path d="M188 214 Q200 220 212 214" stroke="#8f3138" stroke-width="2" fill="none"/></g>
+      </svg>
+      <span class="tile__name"><i class="tile__dot"></i>Maya <small>AI Interviewer</small></span>
+      <span class="tile__state" id="aiState">Joining</span>
+    </section>
+
+    <section class="tile tile--me" id="meTile" aria-label="Your camera">
+      <video id="roomVideo" autoplay muted playsinline></video>
+      <span class="tile__name"><i class="tile__dot"></i>You</span>
+      <span class="tile__state" id="camState">Camera on</span>
+      <span class="tile__level" id="meLevel" aria-hidden="true"><i></i><i></i><i></i></span>
+    </section>
+  </div>
+
+  <section class="captions" aria-live="polite">
+    <p class="captions__who" id="capWho">Maya</p>
+    <p class="captions__text" id="capText">Connecting you to the interviewer…</p>
+  </section>
+
+  <textarea id="answer" class="typebox" hidden placeholder="Type your answer here"></textarea>
+
+  <div class="controls">
+    <div class="controls__status"><span class="rec" id="recDot" hidden></span><span id="phaseText">Please wait</span></div>
     <p class="err" id="roomErr" role="alert"></p>
-    <button class="btn btn--ghost" type="button" id="retryBtn" hidden>Try again</button>
-  </section>
-
-  <section class="answer">
-    <label for="answer" class="answer__label">Your answer</label>
-    <textarea id="answer" spellcheck="true" autocomplete="off" placeholder="Speak or type your answer"></textarea>
-    <div class="answer__row">
-      <button class="btn btn--ghost mic" type="button" id="micBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak answer</span></button>
-      <small id="charCount">0 words</small>
-      <button class="btn" type="button" id="submitBtn">Submit answer</button>
+    <div class="controls__btns">
+      <button class="btn btn--ghost" type="button" id="repeatBtn" disabled>Repeat question</button>
+      <button class="btn btn--ghost" type="button" id="typeBtn">Type instead</button>
+      <button class="btn btn--ghost" type="button" id="retryBtn" hidden>Try again</button>
+      <button class="btn" type="button" id="submitBtn" disabled>Finish answer</button>
     </div>
-  </section>
-
-  <div class="selfcam"><video id="roomVideo" autoplay muted playsinline></video><span class="selfcam__tag" id="camState">Camera on</span></div>
+  </div>
 </main>
 
 <!-- 4. Finished / ended -->
