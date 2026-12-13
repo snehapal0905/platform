@@ -239,9 +239,9 @@
             <label class="field"><span>CGPA / Percentage</span><input name="score" placeholder="e.g. 8.2 CGPA"></label>
           </div>
 
-          <h4>Role preferences</h4>
+          <h4>Joining</h4>
+          <input type="hidden" name="role" id="aRole">
           <div class="row">
-            <label class="field"><span>Position <em>*</em></span><select name="role" id="aRole" required></select></label>
             <label class="field"><span>When can you join? <em>*</em></span>
               <select id="joinWhen" required>
                 <option value="">Select</option>
@@ -251,8 +251,8 @@
                 <option value="date">Pick a date</option>
               </select>
             </label>
+            <label class="field" id="joinDateField" hidden><span>Joining date <em>*</em></span><input type="date" id="joinDate"></label>
           </div>
-          <label class="field" id="joinDateField" hidden><span>Joining date <em>*</em></span><input type="date" id="joinDate"></label>
           <input type="hidden" name="startDate" id="startDate">
           <input type="hidden" name="mode" value="Remote">
 

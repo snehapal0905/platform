@@ -186,9 +186,6 @@ document.addEventListener("keydown", e => { if (e.key === "Escape" && fModal.cla
 // ---- Drawer ----
 const drawer = $("#drawer"), bg = $("#drawerBg");
 const aRole = $("#aRole");
-aRole.innerHTML = `<option value="">Select position</option>` +
-  JOBS.filter(isLive).map(j => `<option value="${j.id}">${esc(j.title)}</option>`).join("") +
-  `<option value="general">General application</option>`;
 
 // Joining: a quick choice, or a specific date
 const joinWhen = $("#joinWhen"), joinDate = $("#joinDate");
