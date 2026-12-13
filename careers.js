@@ -365,3 +365,9 @@ async function submitApplication() {
 render();
 const m = location.hash.match(/role=([\w-]+)/);
 if (m) openJob(m[1], "details");
+
+// Early careers programme tabs
+document.querySelectorAll("[data-track]").forEach(b => b.addEventListener("click", () => {
+  document.querySelectorAll("[data-track]").forEach(x => { x.classList.toggle("is-on", x === b); x.setAttribute("aria-selected", x === b); });
+  document.querySelectorAll("[data-panel]").forEach(p => (p.hidden = p.dataset.panel !== b.dataset.track));
+}));

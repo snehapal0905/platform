@@ -725,3 +725,29 @@ input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--gree
 }
 
 [hidden] { display: none !important; }
+
+/* early careers programme */
+.track { background: #fff; border-top: 1px solid var(--line); }
+.track__intro { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: end; margin-bottom: 2.8rem; }
+.track__intro p:not(.eyebrow) { font-size: 1.02rem; max-width: 520px; }
+.track__tabs { display: flex; border-bottom: 1px solid var(--line); margin-bottom: 2.4rem; }
+.track__tabs button { display: flex; align-items: baseline; gap: .7rem; padding: 1rem 2rem 1rem 0; margin-right: 2rem; border: 0; background: none; font: 500 1rem "Inter", sans-serif; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .2s, border-color .2s; }
+.track__tabs button span { font: 600 .78rem "Space Grotesk", sans-serif; letter-spacing: .06em; }
+.track__tabs button:hover { color: var(--ink); }
+.track__tabs button.is-on { color: var(--ink); border-bottom-color: var(--ink); }
+.phases { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+.phases li { padding: 1.6rem 2rem 0 0; }
+.phases li + li { padding-left: 2rem; border-left: 1px solid var(--line); }
+.phases small { font-size: .72rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--green); }
+.phases h3 { font-size: 1.25rem; margin: .5rem 0 .6rem; }
+.phases p { font-size: .95rem; color: var(--text); }
+.points { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; }
+.points li { display: grid; gap: .3rem; padding: 1.2rem 0; border-top: 1px solid var(--line); }
+.points b { color: var(--ink); font-weight: 600; }
+.points span { font-size: .95rem; color: var(--text); }
+@media (max-width: 860px) {
+  .track__intro, .points { grid-template-columns: 1fr; gap: 1rem; }
+  .phases { grid-template-columns: 1fr; }
+  .phases li, .phases li + li { padding: 1.4rem 0; border-left: 0; border-bottom: 1px solid var(--line); }
+  .track__tabs button { padding-right: 0; margin-right: 1.2rem; font-size: .9rem; }
+}
