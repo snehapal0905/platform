@@ -9,7 +9,7 @@ Job applications and resumes are stored in MongoDB when MONGODB_URI is set (or s
 data/mongodb_uri.txt), otherwise in data/zenithal.db and data/resumes/. Contact messages,
 interviews and interview camera snapshots stay in data/ (see store.py).
 
-The online interview (interview.html) uses Claude: set ANTHROPIC_API_KEY before starting.
+The online interview (interview.html) uses Google Gemini (free): put a key in data/gemini_key.txt.
 """
 import base64
 import csv
@@ -237,7 +237,7 @@ def _iv_load(data):
 
 
 def _iv_finish(row, status, reason=""):
-    """Close the interview and store Claude's evaluation (if any answers were given)."""
+    """Close the interview and store the AI evaluation (if any answers were given)."""
     transcript = json.loads(row["transcript"])
     flags = json.loads(row["flags"])
     evaluation, error = None, ""
@@ -677,8 +677,8 @@ if __name__ == "__main__":
     print("  Admin   : http://localhost:5000/admin")
     print(f"  Password: {ADMIN_PASSWORD}   (saved in data/admin_password.txt)")
     print(f"  Applications stored in: {APPS.kind}")
+    print("  Interviewer AI: " + (f"Gemini ({interviewer.MODEL})" if interviewer.ai_enabled() else "off, basic questions (add data/gemini_key.txt)"))
     print("  Application emails: " + ("on, from " + MAIL["from_email"] if MAIL else "off (add data/mail.json to turn on)"))
-    print("  Interview: http://localhost:5000/interview.html"
-          + ("" if os.environ.get("ANTHROPIC_API_KEY") else "   (set ANTHROPIC_API_KEY to enable the AI interviewer)"))
+    print("  Interview: opens from each candidate's link (try it from the admin panel)")
     print()
     app.run(host="127.0.0.1", port=5000, debug=False, threaded=True)
