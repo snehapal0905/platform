@@ -267,25 +267,34 @@ $("#typeBtn").addEventListener("click", () => {
 });
 
 // ------------------------------------------------------------- Maya's voice
-function pickVoice() {
+// Free neural voice from the server; the browser's own voice if that isn't available.
+const player = new Audio();
+
+function browserVoice() {
   const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang));
-  const female = /neerja|heera|swara|aria|jenny|zira|samantha|female|susan|hazel|libby|sonia|natasha|google uk english female/i;
-  return vs.find(v => /en-IN/i.test(v.lang) && female.test(v.name))
-      || vs.find(v => female.test(v.name))
-      || vs.find(v => /en-IN/i.test(v.lang)) || vs[0];
+  const female = /neerja|heera|swara|aria|jenny|zira|samantha|female|susan|hazel|libby|sonia/i;
+  return vs.find(v => /en-IN/i.test(v.lang) && female.test(v.name)) || vs.find(v => female.test(v.name)) || vs[0];
 }
 if ("speechSynthesis" in window) speechSynthesis.getVoices();
 
-function speak(text, done) {
+async function speak(text, done) {
   let finished = false;
   const end = () => { if (!finished) { finished = true; clearTimeout(guard); done && done(); } };
-  // fallback if the browser can't speak or never reports the end
-  const guard = setTimeout(end, 2500 + text.split(/\s+/).length * 420);
-  if (!("speechSynthesis" in window)) return;
+  const guard = setTimeout(end, 5000 + text.split(/\s+/).length * 400);
+  player.pause(); speechSynthesis.cancel();
+  // streamed from the server: starts playing as soon as the first audio arrives
+  player.src = `/api/interview/voice?id=${encodeURIComponent(S.id)}&token=${encodeURIComponent(S.token)}&q=${S.number}-${Date.now()}`;
+  player.onended = end;
+  player.onerror = () => fallbackVoice(text, end);
+  try { await player.play(); } catch { fallbackVoice(text, end); }
+}
+
+function fallbackVoice(text, end) {
+  if (!("speechSynthesis" in window)) return end();
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  const v = pickVoice(); if (v) u.voice = v;
-  u.rate = 0.97; u.pitch = 1.05;
+  const v = browserVoice(); if (v) u.voice = v;
+  u.rate = 1.1;
   u.onend = end; u.onerror = end;
   speechSynthesis.speak(u);
 }
@@ -477,7 +486,7 @@ function snap(label) {
 function finish(kind, reason = "") {
   S.ended = true; S.live = false;
   clearInterval(S.timer); S.intervals.forEach(clearInterval);
-  stopDictation(); speechSynthesis.cancel(); stopRecording();
+  stopDictation(); speechSynthesis.cancel(); player.pause(); stopRecording();
   if (S.stream) S.stream.getTracks().forEach(t => t.stop());
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
   $("#warn").hidden = true; $("#liveBar").hidden = true;
