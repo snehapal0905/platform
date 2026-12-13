@@ -10,7 +10,7 @@
 const JOBS = [
   {
     id: "fsd", title: "Full Stack Developer", dept: "Engineering", icon: "</>",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [18, 25], posted: 2, closesIn: 21, openings: 6, tag: "hot",
     skills: ["React", "Node.js", "REST APIs", "MongoDB"],
     about: "Join a product team building web platforms. You will build features end to end, from UI to APIs and database.",
@@ -19,7 +19,7 @@ const JOBS = [
   },
   {
     id: "fe", title: "Frontend Developer", dept: "Engineering", icon: "◧",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Fresher",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [0, 10], posted: 5, closesIn: 18, openings: 4, tag: "new",
     skills: ["HTML/CSS", "JavaScript", "React", "Tailwind"],
     about: "Turn designs into fast, accessible and pixel-perfect web interfaces.",
@@ -28,7 +28,7 @@ const JOBS = [
   },
   {
     id: "be", title: "Backend Developer (Java / Spring Boot)", dept: "Engineering", icon: "⚙",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [18, 25], posted: 9, closesIn: 12, openings: 3,
     skills: ["Java", "Spring Boot", "SQL", "Microservices"],
     about: "Work on secure, scalable backend services for enterprise applications.",
@@ -37,7 +37,7 @@ const JOBS = [
   },
   {
     id: "app", title: "Mobile App Developer (Flutter)", dept: "Engineering", icon: "▣",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [0, 10], posted: 14, closesIn: 6, openings: 3,
     skills: ["Flutter", "Dart", "Firebase", "REST APIs"],
     about: "Build cross-platform Android and iOS apps used by real users.",
@@ -46,7 +46,7 @@ const JOBS = [
   },
   {
     id: "ds", title: "Data Science", dept: "Data & AI", icon: "◔",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [18, 25], posted: 3, closesIn: 25, openings: 5, tag: "hot",
     skills: ["Python", "Pandas", "SQL", "Scikit-learn"],
     about: "Analyse business data and build models that support real decisions.",
@@ -55,7 +55,7 @@ const JOBS = [
   },
   {
     id: "ai", title: "AI / ML Engineer (GenAI)", dept: "Data & AI", icon: "✦",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [18, 25], posted: 1, closesIn: 30, openings: 3, tag: "new",
     skills: ["Python", "LLMs", "RAG", "LangChain"],
     about: "Build GenAI features such as document assistants, chatbots and AI agents.",
@@ -64,7 +64,7 @@ const JOBS = [
   },
   {
     id: "da", title: "Data Analyst (Power BI / Excel)", dept: "Data & AI", icon: "▤",
-    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "Fresher",
+    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "No prior experience required",
     stipend: [0, 8], posted: 11, closesIn: 9, openings: 4,
     skills: ["Excel", "Power BI", "SQL", "Reporting"],
     about: "Build dashboards and reports that business teams use every day.",
@@ -73,7 +73,7 @@ const JOBS = [
   },
   {
     id: "cloud", title: "Cloud & DevOps", dept: "Cloud & Security", icon: "☁",
-    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "No prior experience required",
     stipend: [18, 25], posted: 20, closesIn: 4, openings: 2,
     skills: ["AWS", "Docker", "Linux", "CI/CD"],
     about: "Help deploy, automate and monitor applications in the cloud.",
@@ -82,7 +82,7 @@ const JOBS = [
   },
   {
     id: "sec", title: "Cybersecurity Analyst", dept: "Cloud & Security", icon: "⛨",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [0, 10], posted: 35, closesIn: -3, openings: 2,
     skills: ["Networking", "OWASP", "Burp Suite", "Linux"],
     about: "Support security assessments and help harden applications and systems.",
@@ -91,7 +91,7 @@ const JOBS = [
   },
   {
     id: "qa", title: "QA / Software Testing", dept: "Cloud & Security", icon: "✓",
-    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "No prior experience required",
     stipend: [0, 8], posted: 7, closesIn: 14, openings: 3,
     skills: ["Manual testing", "Selenium", "Postman", "Test cases"],
     about: "Make sure every release is stable, fast and bug-free.",
@@ -100,7 +100,7 @@ const JOBS = [
   },
   {
     id: "uiux", title: "UI/UX Design", dept: "Design", icon: "◐",
-    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "Fresher",
+    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "No prior experience required",
     stipend: [0, 8], posted: 4, closesIn: 20, openings: 3, tag: "new",
     skills: ["Figma", "Wireframing", "Prototyping", "User research"],
     about: "Design clean, user-friendly interfaces for web and mobile products.",
@@ -109,7 +109,7 @@ const JOBS = [
   },
   {
     id: "ba", title: "Business Analyst", dept: "Business & Commerce", icon: "◎",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [0, 10], posted: 16, closesIn: 8, openings: 3,
     skills: ["Requirements", "Excel", "Documentation", "Process mapping"],
     about: "Bridge business teams and engineers by turning needs into clear requirements.",
@@ -118,7 +118,7 @@ const JOBS = [
   },
   {
     id: "fin", title: "Finance & Accounts", dept: "Business & Commerce", icon: "↗",
-    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "Up to 1 year",
+    workplace: "Work from Home", location: "Remote", timing: "Full Time", experience: "No prior experience required",
     stipend: [0, 8], posted: 40, closesIn: -5, openings: 2,
     skills: ["Tally", "GST", "Excel", "Bookkeeping"],
     about: "Support the finance team with accounting, compliance and reporting.",
@@ -127,7 +127,7 @@ const JOBS = [
   },
   {
     id: "hr", title: "HR & Talent Acquisition", dept: "Business & Commerce", icon: "☺",
-    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "Fresher",
+    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "No prior experience required",
     stipend: [0, 5], posted: 6, closesIn: 15, openings: 2,
     skills: ["Recruitment", "Screening", "Communication", "HR ops"],
     about: "Help us find and onboard great people across teams.",
@@ -136,7 +136,7 @@ const JOBS = [
   },
   {
     id: "dm", title: "Digital Marketing", dept: "Marketing", icon: "➚",
-    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "Fresher",
+    workplace: "Work from Home", location: "Remote", timing: "Part Time", experience: "No prior experience required",
     stipend: [0, 5], posted: 12, closesIn: 10, openings: 3,
     skills: ["SEO", "Social media", "Google Ads", "Analytics"],
     about: "Grow our brand online through content, SEO and campaigns.",
@@ -145,7 +145,7 @@ const JOBS = [
   },
   {
     id: "content", title: "Content Writer (Tech)", dept: "Marketing", icon: "✎",
-    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "Fresher",
+    workplace: "Work from Home", location: "Remote", timing: "Contract", experience: "No prior experience required",
     stipend: [0, 5], posted: 28, closesIn: -1, openings: 2,
     skills: ["Writing", "Research", "SEO writing", "Editing"],
     about: "Write clear blogs, case write-ups and website content about technology.",

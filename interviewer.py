@@ -28,7 +28,7 @@ PLAN = [
 ]
 TOTAL = len(PLAN)
 
-SYSTEM = """You are the interviewer for Zenithal Labs, a software company, running a live online interview for an entry-level, fully remote role. Candidates are college students or freshers (up to 1 year of experience).
+SYSTEM = """You are the interviewer for Zenithal Labs, a software company, running a live online interview for an entry-level, fully remote role. Candidates are college students or recent graduates; no prior work experience is required.
 
 How you interview:
 - Ask exactly one question per turn. Keep it to 1-3 sentences, spoken style, as a real human interviewer would say it.

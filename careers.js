@@ -36,7 +36,7 @@ const uniq = arr => [...new Set(arr)];
 const depts = uniq(JOBS.map(j => j.dept));
 const SECTIONS = [
   { key: "timing", label: "Timing", opts: ["Full Time", "Part Time", "Contract"], test: (j, v) => v.includes(j.timing) },
-  { key: "experience", label: "Experience", opts: ["Fresher", "Up to 1 year"], test: (j, v) => v.includes(j.experience) },
+  { key: "experience", label: "Experience", opts: ["No prior experience required"], test: (j, v) => v.includes(j.experience) },
   { key: "stipend", label: "Stipend", opts: ["Up to ₹5K", "Up to ₹10K", "₹18K – ₹25K"],
     test: (j, v) => v.some(x => x === "Up to ₹5K" ? j.stipend[1] <= 5 : x === "Up to ₹10K" ? j.stipend[1] <= 10 : j.stipend[1] >= 18) },
   { key: "roles", label: "Roles", opts: depts, search: true, test: (j, v) => v.includes(j.dept) },
