@@ -28,6 +28,7 @@ from flask import (Flask, Response, abort, g, jsonify, request, send_file,
 
 import interviewer
 import mailer
+import voice
 import store
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -376,6 +377,16 @@ def iv_flag():
     db().commit()
     # Every event is logged for the hiring team; the candidate is only warned twice and never removed.
     return jsonify(ok=True, warnings=warnings, warned=warned, ended=False)
+
+
+@app.get("/api/interview/voice")
+def iv_voice():
+    """Maya reading the current question aloud (streamed MP3)."""
+    row = _iv_load({"id": request.args.get("id"), "token": request.args.get("token")})
+    if row["status"] != "In progress" or not row["pending_question"] or not voice.available():
+        return jsonify(ok=False), 503
+    return Response(voice.stream(row["pending_question"]), mimetype="audio/mpeg",
+                    headers={"Cache-Control": "no-store"})
 
 
 @app.post("/api/interview/audio")
