@@ -70,20 +70,10 @@
     <section class="section openings" id="openings">
       <div class="container">
 
-        <div class="jobs-search reveal">
+        <div class="jobs-head reveal">
+          <h2>We are hiring!</h2>
           <label class="search"><input type="search" id="q" placeholder="Search roles or skills" aria-label="Search roles"></label>
         </div>
-        <div class="cats reveal" id="chips"></div>
-        <div class="fbar reveal">
-          <button type="button" class="fbtn fbtn--main" data-sec="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg>Filters <b id="fCount" hidden></b></button>
-          <button type="button" class="fbtn" data-sec="timing">Timing <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-          <button type="button" class="fbtn" data-sec="stipend">Stipend <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-          <button type="button" class="fbtn" data-sec="roles">Roles <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-          <button type="button" class="fbtn" data-sec="status">Status <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg></button>
-          <button type="button" class="fbtn fbtn--sort" data-sec="sort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg><span id="sortLabel">Newest first</span></button>
-        </div>
-        <div class="active-f" id="activeF"></div>
-        <div class="jobs-meta"><span id="count"></span><button class="link" id="reset" type="button">Reset all</button></div>
         <div class="jobs" id="jobs"></div>
         <p class="empty" id="empty">No matching roles.</p>
       </div>

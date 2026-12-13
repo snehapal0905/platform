@@ -68,10 +68,11 @@ const activeCount = st => SECTIONS.filter(s => s.key !== "sort").reduce((n, s) =
 
 // ---- Category row (roles) ----
 function renderChips() {
+  if (!$("#chips")) return;
   $("#chips").innerHTML = `<button class="cat${state.roles.length ? "" : " is-on"}" data-dept="">All roles</button>` +
     depts.map(d => `<button class="cat${state.roles.includes(d) ? " is-on" : ""}" data-dept="${esc(d)}">${deptIcon(d)}${esc(d)}</button>`).join("");
 }
-$("#chips").addEventListener("click", e => {
+$("#chips")?.addEventListener("click", e => {
   const b = e.target.closest(".cat");
   if (!b) return;
   state.roles = b.dataset.dept ? [b.dataset.dept] : [];
@@ -80,6 +81,7 @@ $("#chips").addEventListener("click", e => {
 
 // ---- Active filter tags ----
 function renderActive() {
+  if (!$("#activeF")) return;
   const tags = [];
   SECTIONS.forEach(s => { if (s.key !== "sort") state[s.key].forEach(v => tags.push([s.key, v])); });
   $("#activeF").innerHTML = tags.map(([k, v]) =>
@@ -93,7 +95,7 @@ function renderActive() {
   });
   $("#sortLabel").textContent = state.sort[0];
 }
-$("#activeF").addEventListener("click", e => {
+$("#activeF")?.addEventListener("click", e => {
   const t = e.target.closest(".tag-x");
   if (!t) return;
   state[t.dataset.k] = state[t.dataset.k].filter(v => v !== t.dataset.v);
@@ -104,7 +106,7 @@ $("#activeF").addEventListener("click", e => {
 function render() {
   const list = filtered(state);
   renderChips(); renderActive();
-  $("#count").innerHTML = `<strong>${list.length}</strong> role${list.length === 1 ? "" : "s"} found`;
+  if ($("#count")) $("#count").innerHTML = `<strong>${list.length}</strong> role${list.length === 1 ? "" : "s"} found`;
   $("#empty").style.display = list.length ? "none" : "block";
   $("#jobs").innerHTML = list.map(j => {
     const live = isLive(j);
@@ -115,7 +117,7 @@ function render() {
     <article class="job${live ? "" : " is-closed"}" tabindex="0" data-id="${j.id}" aria-label="${esc(j.title)}">
       <h3>${esc(j.title)}</h3>
       <p class="job__meta">Work from Home <i>&bull;</i> ${esc(j.timing)} <i>&bull;</i> <b>Posted</b> ${postedDate(j)}</p>
-      <p class="job__sum">${esc(j.about)} You will join our ${esc(j.dept)} team and work on live projects with a mentor reviewing your work every week.</p>
+      <p class="job__sum">${esc(j.about)}</p>
       <p class="job__pay"><b>Stipend</b> ${stipendText(j)}</p>
       <div class="job__foot">
         <span class="job__flag">${flag}</span>
@@ -125,7 +127,7 @@ function render() {
   }).join("");
 }
 q.addEventListener("input", render);
-$("#reset").addEventListener("click", () => { q.value = ""; state = DEFAULTS(); render(); });
+$("#reset")?.addEventListener("click", () => { q.value = ""; state = DEFAULTS(); render(); });
 
 // ---- All-filters panel ----
 const fModal = $("#fModal");
