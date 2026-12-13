@@ -5,11 +5,16 @@ Run:   python server.py
 Site:  http://localhost:5000
 Admin: http://localhost:5000/admin   (password is printed in the console / stored in data/admin_password.txt)
 
-Stores data in data/zenithal.db (SQLite) and resumes in data/resumes/.
+Stores data in data/zenithal.db (SQLite), resumes in data/resumes/ and interview
+camera snapshots in data/interviews/.
+
+The online interview (interview.html) uses Claude: set ANTHROPIC_API_KEY before starting.
 """
+import base64
 import csv
 import hmac
 import io
+import json
 import os
 import re
 import secrets
@@ -21,11 +26,15 @@ from functools import wraps
 from flask import (Flask, Response, abort, g, jsonify, request, send_file,
                    send_from_directory, session)
 
+import interviewer
+
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, "data")
 RESUMES = os.path.join(DATA, "resumes")
+SNAPS = os.path.join(DATA, "interviews")
 DB_PATH = os.path.join(DATA, "zenithal.db")
 os.makedirs(RESUMES, exist_ok=True)
+os.makedirs(SNAPS, exist_ok=True)
 
 
 def _read_or_create(path, factory):
@@ -76,6 +85,20 @@ CREATE TABLE IF NOT EXISTS contacts (
   created_at TEXT NOT NULL,
   name TEXT, company TEXT, email TEXT, phone TEXT, service TEXT, message TEXT,
   status TEXT NOT NULL DEFAULT 'New'
+);
+CREATE TABLE IF NOT EXISTS interviews (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  token TEXT NOT NULL,
+  app_id INTEGER, ref TEXT, name TEXT, email TEXT, role_title TEXT, role_json TEXT,
+  started_at TEXT, ended_at TEXT,
+  status TEXT NOT NULL DEFAULT 'In progress',
+  end_reason TEXT DEFAULT '',
+  transcript TEXT NOT NULL DEFAULT '[]',
+  pending_question TEXT, pending_stage TEXT,
+  flags TEXT NOT NULL DEFAULT '[]',
+  warnings INTEGER NOT NULL DEFAULT 0,
+  snaps INTEGER NOT NULL DEFAULT 0,
+  evaluation TEXT, score INTEGER, recommendation TEXT
 );
 """
 
@@ -162,6 +185,195 @@ def api_contact():
          service[:80], clean(data.get("message"), 4000)),
     )
     db().commit()
+    return jsonify(ok=True)
+
+
+# ---------------------------------------------------------------- online interview
+MAX_WARNINGS = 3          # the interview ends on the 3rd warning
+MAX_SNAPS = 60
+SERIOUS_FLAGS = {"tab_hidden", "window_blur", "fullscreen_exit", "camera_off", "camera_blocked",
+                 "no_face", "multiple_faces", "mic_off", "multi_screen", "paste", "devtools"}
+
+
+def _iv_find_application(ref, email):
+    return db().execute("SELECT * FROM applications WHERE upper(ref)=? AND lower(email)=?",
+                        (ref.upper(), email.lower())).fetchone()
+
+
+def _iv_load(data):
+    """The candidate's live interview, checked against its secret token."""
+    row = db().execute("SELECT * FROM interviews WHERE id=?", (data.get("id"),)).fetchone()
+    if not row or not hmac.compare_digest(row["token"], str(data.get("token", ""))):
+        abort(403)
+    return row
+
+
+def _iv_finish(row, status, reason=""):
+    """Close the interview and store Claude's evaluation (if any answers were given)."""
+    transcript = json.loads(row["transcript"])
+    flags = json.loads(row["flags"])
+    evaluation, error = None, ""
+    if transcript:
+        try:
+            evaluation = interviewer.evaluate(row["name"], json.loads(row["role_json"]), transcript,
+                                              flags, ended_early=status != "Completed")
+        except interviewer.InterviewerError as e:
+            error = str(e)
+    db().execute(
+        """UPDATE interviews SET status=?, end_reason=?, ended_at=?, pending_question=NULL,
+           evaluation=?, score=?, recommendation=? WHERE id=?""",
+        (status, reason or error, now(), json.dumps(evaluation) if evaluation else None,
+         evaluation.get("overall") if evaluation else None,
+         evaluation.get("recommendation") if evaluation else None, row["id"]))
+    if row["app_id"]:
+        db().execute("UPDATE applications SET status='Interview' WHERE id=? AND status IN ('New','Reviewed','Shortlisted')",
+                     (row["app_id"],))
+    db().commit()
+
+
+@app.post("/api/interview/verify")
+def iv_verify():
+    data = request.get_json(silent=True) or {}
+    ref, email = clean(data.get("ref"), 20), clean(data.get("email"), 160)
+    app_row = _iv_find_application(ref, email) if ref and email else None
+    if not app_row:
+        return jsonify(ok=False, error="We couldn't find an application with that reference ID and email."), 404
+    done = db().execute("SELECT status FROM interviews WHERE app_id=? ORDER BY id DESC LIMIT 1",
+                        (app_row["id"],)).fetchone()
+    if done:
+        return jsonify(ok=False, error="An interview has already been taken for this application."), 409
+    return jsonify(ok=True, name=app_row["name"], roleId=app_row["role_id"], roleTitle=app_row["role_title"],
+                   total=interviewer.TOTAL, maxWarnings=MAX_WARNINGS)
+
+
+@app.post("/api/interview/start")
+def iv_start():
+    data = request.get_json(silent=True) or {}
+    ref, email = clean(data.get("ref"), 20), clean(data.get("email"), 160)
+    app_row = _iv_find_application(ref, email) if ref and email else None
+    if not app_row:
+        return jsonify(ok=False, error="Application not found."), 404
+    if db().execute("SELECT 1 FROM interviews WHERE app_id=?", (app_row["id"],)).fetchone():
+        return jsonify(ok=False, error="An interview has already been taken for this application."), 409
+
+    r = data.get("role") or {}
+    as_list = lambda v: [clean(x, 160) for x in v[:12]] if isinstance(v, list) else []
+    role = {"title": app_row["role_title"], "dept": clean(r.get("dept"), 60), "about": clean(r.get("about"), 400),
+            "skills": as_list(r.get("skills")), "tasks": as_list(r.get("tasks")), "reqs": as_list(r.get("reqs"))}
+    try:
+        question, stage = interviewer.next_question(app_row["name"], role, [])
+    except interviewer.InterviewerError as e:
+        return jsonify(ok=False, error=str(e)), 503
+
+    token = secrets.token_urlsafe(24)
+    cur = db().execute(
+        """INSERT INTO interviews (token, app_id, ref, name, email, role_title, role_json, started_at,
+           pending_question, pending_stage) VALUES (?,?,?,?,?,?,?,?,?,?)""",
+        (token, app_row["id"], app_row["ref"], app_row["name"], app_row["email"], app_row["role_title"],
+         json.dumps(role), now(), question, stage))
+    db().commit()
+    return jsonify(ok=True, id=cur.lastrowid, token=token, question=question, stage=stage,
+                   number=1, total=interviewer.TOTAL)
+
+
+@app.post("/api/interview/answer")
+def iv_answer():
+    data = request.get_json(silent=True) or {}
+    row = _iv_load(data)
+    if row["status"] != "In progress" or not row["pending_question"]:
+        return jsonify(ok=False, ended=True, error="This interview has ended."), 409
+    transcript = json.loads(row["transcript"])
+    transcript.append({"stage": row["pending_stage"], "question": row["pending_question"],
+                       "answer": clean(data.get("answer"), 6000),
+                       "seconds": max(0, min(int(data.get("seconds") or 0), 3600))})
+    db().execute("UPDATE interviews SET transcript=? WHERE id=?", (json.dumps(transcript), row["id"]))
+    db().commit()
+
+    if len(transcript) >= interviewer.TOTAL:
+        _iv_finish(db().execute("SELECT * FROM interviews WHERE id=?", (row["id"],)).fetchone(), "Completed")
+        return jsonify(ok=True, done=True)
+    try:
+        question, stage = interviewer.next_question(row["name"], json.loads(row["role_json"]), transcript)
+    except interviewer.InterviewerError as e:
+        # Keep the answer; let the candidate retry fetching the next question.
+        db().execute("UPDATE interviews SET pending_question=NULL WHERE id=?", (row["id"],))
+        db().commit()
+        return jsonify(ok=False, retry=True, error=str(e)), 503
+    db().execute("UPDATE interviews SET pending_question=?, pending_stage=? WHERE id=?", (question, stage, row["id"]))
+    db().commit()
+    return jsonify(ok=True, question=question, stage=stage, number=len(transcript) + 1, total=interviewer.TOTAL)
+
+
+@app.post("/api/interview/next")
+def iv_next():
+    """Retry asking the next question after a temporary AI error."""
+    data = request.get_json(silent=True) or {}
+    row = _iv_load(data)
+    if row["status"] != "In progress":
+        return jsonify(ok=False, ended=True, error="This interview has ended."), 409
+    transcript = json.loads(row["transcript"])
+    if row["pending_question"]:
+        return jsonify(ok=True, question=row["pending_question"], stage=row["pending_stage"],
+                       number=len(transcript) + 1, total=interviewer.TOTAL)
+    try:
+        question, stage = interviewer.next_question(row["name"], json.loads(row["role_json"]), transcript)
+    except interviewer.InterviewerError as e:
+        return jsonify(ok=False, retry=True, error=str(e)), 503
+    db().execute("UPDATE interviews SET pending_question=?, pending_stage=? WHERE id=?", (question, stage, row["id"]))
+    db().commit()
+    return jsonify(ok=True, question=question, stage=stage, number=len(transcript) + 1, total=interviewer.TOTAL)
+
+
+@app.post("/api/interview/flag")
+def iv_flag():
+    data = request.get_json(silent=True) or {}
+    row = _iv_load(data)
+    if row["status"] != "In progress":
+        return jsonify(ok=False, ended=True), 409
+    kind = clean(data.get("type"), 40)
+    flags = json.loads(row["flags"])
+    flags.append({"at": now(), "type": kind, "detail": clean(data.get("detail"), 200)})
+    warnings = row["warnings"] + (1 if kind in SERIOUS_FLAGS else 0)
+    db().execute("UPDATE interviews SET flags=?, warnings=? WHERE id=?", (json.dumps(flags[-200:]), warnings, row["id"]))
+    db().commit()
+    if warnings >= MAX_WARNINGS:
+        _iv_finish(db().execute("SELECT * FROM interviews WHERE id=?", (row["id"],)).fetchone(),
+                   "Terminated", f"Ended after {warnings} proctoring warnings")
+        return jsonify(ok=True, warnings=warnings, ended=True)
+    return jsonify(ok=True, warnings=warnings, ended=False)
+
+
+@app.post("/api/interview/snap")
+def iv_snap():
+    data = request.get_json(silent=True) or {}
+    row = _iv_load(data)
+    if row["status"] != "In progress" or row["snaps"] >= MAX_SNAPS:
+        return jsonify(ok=False), 409
+    img = str(data.get("image", ""))
+    if not img.startswith("data:image/jpeg;base64,") or len(img) > 400_000:
+        return jsonify(ok=False), 400
+    try:
+        raw = base64.b64decode(img.split(",", 1)[1], validate=True)
+    except ValueError:
+        return jsonify(ok=False), 400
+    folder = os.path.join(SNAPS, str(row["id"]))
+    os.makedirs(folder, exist_ok=True)
+    n = row["snaps"] + 1
+    label = re.sub(r"[^a-z_]", "", clean(data.get("label"), 30).lower()) or "check"
+    with open(os.path.join(folder, f"{n:03d}_{label}.jpg"), "wb") as f:
+        f.write(raw)
+    db().execute("UPDATE interviews SET snaps=? WHERE id=?", (n, row["id"]))
+    db().commit()
+    return jsonify(ok=True)
+
+
+@app.post("/api/interview/end")
+def iv_end():
+    """The candidate's page ended the interview (rule broken, or they left)."""
+    data = request.get_json(silent=True) or {}
+    row = _iv_load(data)
+    if row["status"] == "In progress":
+        _iv_finish(row, "Terminated", clean(data.get("reason"), 200) or "Ended by the interview page")
     return jsonify(ok=True)
 
 
@@ -291,6 +503,47 @@ def admin_export():
                     headers={"Content-Disposition": "attachment; filename=applications.csv"})
 
 
+@app.get("/admin/api/interviews")
+@admin_required
+def admin_interviews():
+    rows = db().execute("""SELECT id, app_id, ref, name, email, role_title, started_at, ended_at, status,
+                           end_reason, transcript, flags, warnings, snaps, evaluation, score, recommendation
+                           FROM interviews ORDER BY id DESC""").fetchall()
+    items = []
+    for r in rows:
+        d = dict(r)
+        d["transcript"] = json.loads(d["transcript"])
+        d["flags"] = json.loads(d["flags"])
+        d["evaluation"] = json.loads(d["evaluation"]) if d["evaluation"] else None
+        folder = os.path.join(SNAPS, str(r["id"]))
+        d["snapFiles"] = sorted(os.listdir(folder)) if os.path.isdir(folder) else []
+        items.append(d)
+    return jsonify(ok=True, items=items)
+
+
+@app.delete("/admin/api/interviews/<int:iid>")
+@admin_required
+def admin_delete_interview(iid):
+    """Delete an interview (lets the candidate take it again)."""
+    db().execute("DELETE FROM interviews WHERE id=?", (iid,))
+    db().commit()
+    folder = os.path.join(SNAPS, str(iid))
+    if os.path.isdir(folder):
+        for name in os.listdir(folder):
+            os.remove(os.path.join(folder, name))
+        os.rmdir(folder)
+    return jsonify(ok=True)
+
+
+@app.get("/admin/snap/<int:iid>/<name>")
+def admin_snap(iid, name):
+    if not session.get("admin"):
+        abort(401)
+    if not re.fullmatch(r"\d{3}_[a-z_]+\.jpg", name):
+        abort(404)
+    return send_from_directory(os.path.join(SNAPS, str(iid)), name)
+
+
 # ---------------------------------------------------------------- static site
 PUBLIC_EXT = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".svg", ".ico", ".webp"}
 
@@ -317,5 +570,8 @@ def static_files(name):
 if __name__ == "__main__":
     print("\n  Website : http://localhost:5000")
     print("  Admin   : http://localhost:5000/admin")
-    print(f"  Password: {ADMIN_PASSWORD}   (saved in data/admin_password.txt)\n")
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    print(f"  Password: {ADMIN_PASSWORD}   (saved in data/admin_password.txt)")
+    print("  Interview: http://localhost:5000/interview.html"
+          + ("" if os.environ.get("ANTHROPIC_API_KEY") else "   (set ANTHROPIC_API_KEY to enable the AI interviewer)"))
+    print()
+    app.run(host="127.0.0.1", port=5000, debug=False, threaded=True)

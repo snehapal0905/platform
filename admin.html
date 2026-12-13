@@ -82,6 +82,19 @@
     .why { background:var(--tint); border-radius:12px; padding:1rem; white-space:pre-wrap; color:var(--ink); }
     textarea { min-height:90px; resize:vertical; }
     .saved { color:#0b8a68; font-weight:600; margin-left:.6rem; }
+    .s-Completed { background:#e3f8f2; color:#0b8a68; } .s-Terminated { background:#fdecec; color:#c53030; } .s-In { background:#fff6e5; color:#b86e00; }
+    .scores { display:grid; grid-template-columns:repeat(4,1fr); gap:.6rem; margin-bottom:1rem; }
+    .scores div { background:var(--tint); border-radius:12px; padding:.7rem; text-align:center; }
+    .scores b { display:block; font-size:1.4rem; color:var(--ink); }
+    .scores small { color:var(--muted); font-size:.72rem; font-weight:600; }
+    .qa { border:1px solid var(--line); border-radius:12px; padding:.9rem 1rem; margin-bottom:.6rem; }
+    .qa p { color:var(--ink); font-weight:600; margin-bottom:.4rem; }
+    .qa blockquote { white-space:pre-wrap; color:var(--text); border-left:3px solid var(--line); padding-left:.7rem; }
+    .qa small { display:block; margin-top:.5rem; color:var(--muted); }
+    .snaps { display:grid; grid-template-columns:repeat(3,1fr); gap:.5rem; }
+    .snaps a { display:block; } .snaps img { width:100%; border-radius:8px; display:block; }
+    .snaps span { font-size:.7rem; color:var(--muted); }
+    ul.pts { padding-left:1.1rem; } ul.pts li { margin-bottom:.25rem; }
     .x { background:var(--tint); border:0; border-radius:10px; width:38px; height:38px; font-size:1.2rem; cursor:pointer; flex-shrink:0; }
     @media (max-width:1000px){ .stats{grid-template-columns:repeat(2,1fr);} .filters{grid-template-columns:1fr 1fr;} .hide-sm{display:none;} }
   </style>
@@ -114,6 +127,7 @@
       <nav class="tabs">
         <button class="on" data-tab="apps">Applications <b id="cApps">0</b></button>
         <button data-tab="msgs">Messages <b id="cMsgs">0</b></button>
+        <button data-tab="ivs">Interviews <b id="cIvs">0</b></button>
       </nav>
       <div class="top__r">
         <button class="btn" id="refresh" type="button">↻ Refresh</button>
@@ -160,6 +174,17 @@
         <div class="empty" id="emptyMsgs" hidden>No contact messages yet.</div>
       </div>
     </section>
+
+    <!-- Interviews -->
+    <section id="tab-ivs" hidden>
+      <div class="card">
+        <table>
+          <thead><tr><th>Started</th><th>Candidate</th><th>Role</th><th>Status</th><th>Score</th><th>Recommendation</th><th>Warnings</th></tr></thead>
+          <tbody id="ivRows"></tbody>
+        </table>
+        <div class="empty" id="emptyIvs" hidden>No interviews yet.</div>
+      </div>
+    </section>
   </main>
 
   <!-- Detail drawer -->
@@ -179,7 +204,7 @@
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
 const safeUrl = u => /^https?:\/\//i.test(u || "") ? u : "";
-let APPS = [], MSGS = [], STATUSES = [];
+let APPS = [], MSGS = [], IVS = [], STATUSES = [];
 
 async function api(url, opts = {}) {
   const res = await fetch(url, { headers: { "Content-Type": "application/json" }, ...opts });
@@ -204,17 +229,18 @@ document.querySelectorAll(".tabs button").forEach(b => b.addEventListener("click
   document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b));
   $("#tab-apps").hidden = b.dataset.tab !== "apps";
   $("#tab-msgs").hidden = b.dataset.tab !== "msgs";
+  $("#tab-ivs").hidden = b.dataset.tab !== "ivs";
 }));
 
 async function load() {
-  const [a, m] = await Promise.all([api("/admin/api/applications"), api("/admin/api/contacts")]);
-  APPS = a.items; STATUSES = a.statuses; MSGS = m.items;
+  const [a, m, iv] = await Promise.all([api("/admin/api/applications"), api("/admin/api/contacts"), api("/admin/api/interviews")]);
+  APPS = a.items; STATUSES = a.statuses; MSGS = m.items; IVS = iv.items;
   const roles = [...new Set(APPS.map(x => x.role_title))].sort();
   const keep = $("#fRole").value, keepS = $("#fStatus").value;
   $("#fRole").innerHTML = `<option value="">All roles</option>` + roles.map(r => `<option>${esc(r)}</option>`).join("");
   $("#fStatus").innerHTML = `<option value="">All statuses</option>` + STATUSES.map(s => `<option>${s}</option>`).join("");
   $("#fRole").value = keep; $("#fStatus").value = keepS;
-  renderApps(); renderMsgs();
+  renderApps(); renderMsgs(); renderIvs();
 }
 
 function renderApps() {
@@ -317,6 +343,60 @@ $("#msgRows").addEventListener("change", async e => {
   await api(`/admin/api/contacts/${id}`, { method: "PATCH", body: JSON.stringify({ status: e.target.value }) });
   MSGS.find(m => m.id == id).status = e.target.value; renderMsgs();
 });
+
+// Interviews
+const RULE_NAMES = { tab_hidden: "Switched tab", window_blur: "Left window", fullscreen_exit: "Exited full screen", camera_off: "Camera off",
+  camera_blocked: "Camera covered/dark", no_face: "Face not visible", multiple_faces: "Multiple people", mic_off: "Microphone off",
+  multi_screen: "Second screen", paste: "Tried to paste", devtools: "Blocked shortcut" };
+function renderIvs() {
+  $("#cIvs").textContent = IVS.length;
+  $("#emptyIvs").hidden = IVS.length > 0;
+  $("#ivRows").innerHTML = IVS.map(v => `
+    <tr data-iv="${v.id}">
+      <td><strong>${esc((v.started_at || "").slice(0, 10))}</strong><small>${esc((v.started_at || "").slice(11, 16))}</small></td>
+      <td><strong>${esc(v.name)}</strong><small>${esc(v.ref)} · ${esc(v.email)}</small></td>
+      <td>${esc(v.role_title)}</td>
+      <td><span class="pill s-${esc(v.status.split(" ")[0])}">${esc(v.status)}</span></td>
+      <td>${v.score != null ? `<strong>${v.score}/10</strong>` : "—"}</td>
+      <td>${esc(v.recommendation) || "—"}</td>
+      <td>${v.warnings}</td>
+    </tr>`).join("");
+}
+$("#ivRows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) openIv(+tr.dataset.iv); });
+function openIv(id) {
+  const v = IVS.find(x => x.id === id); if (!v) return;
+  const ev = v.evaluation;
+  $("#dRef").textContent = `${v.ref} · interview ${v.started_at}${v.ended_at ? " – " + v.ended_at.slice(11) : ""}`;
+  $("#dName").textContent = v.name;
+  $("#dRole").textContent = `${v.role_title} · ${v.status}`;
+  const list = a => a && a.length ? `<ul class="pts">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";
+  $("#dBody").innerHTML = `
+    ${v.end_reason ? `<p class="why" style="margin-bottom:1rem">${esc(v.end_reason)}</p>` : ""}
+    ${ev ? `
+      <h3 class="sec">Evaluation · ${esc(ev.recommendation)}</h3>
+      <div class="scores">
+        <div><b>${ev.overall}</b><small>Overall</small></div><div><b>${ev.communication}</b><small>Communication</small></div>
+        <div><b>${ev.role_knowledge}</b><small>Role knowledge</small></div><div><b>${ev.problem_solving}</b><small>Problem solving</small></div>
+      </div>
+      <div class="why">${esc(ev.summary)}</div>
+      <h3 class="sec">Strengths</h3>${list(ev.strengths)}
+      <h3 class="sec">Concerns</h3>${list(ev.concerns)}` : `<p class="why">No evaluation${v.status === "In progress" ? " yet (interview in progress)" : ""}.</p>`}
+    <h3 class="sec">Transcript</h3>
+    ${v.transcript.map((t, i) => `<div class="qa"><p>Q${i + 1}. ${esc(t.question)}</p><blockquote>${esc(t.answer) || "<em>No answer</em>"}</blockquote>
+      <small>${t.seconds}s${ev && ev.answers && ev.answers[i] ? ` · ${ev.answers[i].rating}/10 · ${esc(ev.answers[i].note)}` : ""}</small></div>`).join("") || "<p>—</p>"}
+    <h3 class="sec">Proctoring log (${v.warnings} warning${v.warnings === 1 ? "" : "s"})</h3>
+    ${v.flags.length ? `<ul class="pts">${v.flags.map(f => `<li>${esc(f.at.slice(11))} · ${esc(RULE_NAMES[f.type] || f.type)}${f.detail ? ` <small>(${esc(f.detail)})</small>` : ""}</li>`).join("")}</ul>` : "<p>No issues recorded.</p>"}
+    <h3 class="sec">Camera photos</h3>
+    ${v.snapFiles.length ? `<div class="snaps">${v.snapFiles.map(f => `<a href="/admin/snap/${v.id}/${f}" target="_blank"><img src="/admin/snap/${v.id}/${f}" alt="" loading="lazy"><span>${esc(f.replace(/^\d+_|\.jpg$/g, "").replace(/_/g, " "))}</span></a>`).join("")}</div>` : "<p>—</p>"}
+    <div style="margin-top:1.4rem;text-align:right"><button class="btn btn--danger" id="ivDelete" type="button">Delete &amp; allow retake</button></div>`;
+  $("#ivDelete").addEventListener("click", async () => {
+    const b = $("#ivDelete");
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Click again to delete this interview"; return; }
+    await api(`/admin/api/interviews/${v.id}`, { method: "DELETE" });
+    IVS = IVS.filter(x => x.id !== v.id); renderIvs(); closeApp();
+  });
+  $("#dWrap").classList.add("open");
+}
 
 // Start
 fetch("/admin/api/me").then(r => r.json()).then(o => (o.ok ? showApp() : showLogin())).catch(showLogin);

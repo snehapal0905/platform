@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Interviewer | Zenithal Labs</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="interview.css">
+</head>
+<body>
+
+<header class="bar">
+  <a class="bar__brand" href="/"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 L37 34 H3 Z" fill="#ffcd5c"/><path d="M20 15 L28 29 H12 Z" fill="#2b2b2a"/></svg>Zenithal <span>Labs</span><em>Interviewer</em></a>
+  <div class="bar__live" id="liveBar" hidden>
+    <span class="bar__role" id="barRole"></span>
+    <span class="bar__item"><small>Question</small><b id="qNum">1 / 8</b></span>
+    <span class="bar__item"><small>Time left</small><b id="qTime">3:00</b></span>
+    <span class="bar__item"><small>Warnings</small><b id="warnCount">0 / 3</b></span>
+    <span class="bar__rec"><i></i>Proctored</span>
+  </div>
+</header>
+
+<!-- 1. Sign in -->
+<main class="stage" id="vSignin">
+  <section class="panel panel--narrow">
+    <p class="eyebrow">Online interview</p>
+    <h1>Sign in to your interview</h1>
+    <p class="lead">Use the reference ID from your application and the email you applied with.</p>
+    <form id="signinForm" novalidate>
+      <label>Reference ID<input id="ref" name="ref" placeholder="ZL-XXXXXX" autocomplete="off" required></label>
+      <label>Email<input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
+      <p class="err" id="signinErr" role="alert"></p>
+      <button class="btn" type="submit" id="signinBtn">Continue</button>
+    </form>
+  </section>
+</main>
+
+<!-- 2. Rules + system check -->
+<main class="stage" id="vCheck" hidden>
+  <section class="panel check">
+    <div class="check__main">
+      <p class="eyebrow" id="checkRole"></p>
+      <h1 id="checkHello">Before you begin</h1>
+      <p class="lead">The interview has <b id="checkTotal">8</b> questions: a short introduction, then questions about the role. You have 3 minutes per question. Answer by speaking or typing.</p>
+
+      <h2>Interview rules</h2>
+      <ol class="rules">
+        <li><b>Camera and microphone stay on</b> for the whole interview, with your face clearly visible.</li>
+        <li><b>Close all other tabs and applications.</b> The interview runs in full screen; leaving it, switching tabs or opening another window is recorded.</li>
+        <li><b>Be alone</b> in the room. No other person may appear on camera or help you.</li>
+        <li><b>One screen only.</b> Disconnect any extra monitors.</li>
+        <li><b>No copy-paste,</b> notes, search engines or AI tools.</li>
+        <li>Photos are taken from your camera during the interview for verification.</li>
+        <li>Each rule break is a warning. <b>The interview ends automatically at <span id="ruleMax">3</span> warnings.</b> Refreshing or closing the page also ends it.</li>
+      </ol>
+
+      <label class="agree"><input type="checkbox" id="agree"> I have read the rules and agree to be monitored during this interview.</label>
+      <p class="err" id="checkErr" role="alert"></p>
+      <button class="btn" type="button" id="startBtn" disabled>Start interview</button>
+    </div>
+
+    <aside class="check__side">
+      <div class="cam"><video id="previewVideo" autoplay muted playsinline></video><span class="cam__empty" id="camEmpty">Camera off</span></div>
+      <ul class="sys" id="sysList">
+        <li data-k="camera"><i></i><span>Camera</span><em>Waiting</em></li>
+        <li data-k="mic"><i></i><span>Microphone</span><em>Waiting</em><meter id="micMeter" min="0" max="1" value="0"></meter></li>
+        <li data-k="screen"><i></i><span>Single screen</span><em>Waiting</em></li>
+        <li data-k="browser"><i></i><span>Browser</span><em>Waiting</em></li>
+      </ul>
+      <button class="btn btn--ghost" type="button" id="allowBtn">Allow camera &amp; microphone</button>
+    </aside>
+  </section>
+</main>
+
+<!-- 3. Interview room -->
+<main class="room" id="vRoom" hidden>
+  <section class="talk">
+    <div class="talk__who">
+      <span class="avatar" aria-hidden="true">ZL</span>
+      <div><b>Interviewer</b><small id="stageLabel">Introduction</small></div>
+      <button class="icon-btn" type="button" id="repeatBtn" title="Read the question aloud again">Repeat</button>
+      <button class="icon-btn" type="button" id="voiceBtn" aria-pressed="true" title="Turn the interviewer's voice on or off">Voice on</button>
+    </div>
+    <p class="talk__q" id="question" aria-live="polite"></p>
+    <p class="talk__wait" id="waiting" hidden><span class="dots"><i></i><i></i><i></i></span><span id="waitText">Preparing the next question</span></p>
+    <p class="err" id="roomErr" role="alert"></p>
+    <button class="btn btn--ghost" type="button" id="retryBtn" hidden>Try again</button>
+  </section>
+
+  <section class="answer">
+    <label for="answer" class="answer__label">Your answer</label>
+    <textarea id="answer" spellcheck="true" autocomplete="off" placeholder="Speak or type your answer"></textarea>
+    <div class="answer__row">
+      <button class="btn btn--ghost mic" type="button" id="micBtn" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span>Speak answer</span></button>
+      <small id="charCount">0 words</small>
+      <button class="btn" type="button" id="submitBtn">Submit answer</button>
+    </div>
+  </section>
+
+  <div class="selfcam"><video id="roomVideo" autoplay muted playsinline></video><span class="selfcam__tag" id="camState">Camera on</span></div>
+</main>
+
+<!-- 4. Finished / ended -->
+<main class="stage" id="vDone" hidden>
+  <section class="panel panel--narrow done">
+    <span class="done__ic" id="doneIc">✓</span>
+    <h1 id="doneTitle">Interview complete</h1>
+    <p class="lead" id="doneText"></p>
+    <a class="btn btn--ghost" href="careers.html">Back to careers</a>
+  </section>
+</main>
+
+<!-- Warning overlay -->
+<div class="warn" id="warn" hidden role="alertdialog" aria-modal="true" aria-labelledby="warnTitle">
+  <div class="warn__box">
+    <p class="eyebrow" id="warnStep">Warning 1 of 3</p>
+    <h2 id="warnTitle">You left the interview window</h2>
+    <p id="warnText"></p>
+    <button class="btn" type="button" id="warnBtn">Return to the interview</button>
+  </div>
+</div>
+
+<canvas id="probe" width="64" height="48" hidden></canvas>
+<canvas id="snapCanvas" width="320" height="240" hidden></canvas>
+<script src="jobs.js"></script>
+<script src="interview.js"></script>
+</body>
+</html>
