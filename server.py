@@ -571,6 +571,14 @@ def admin_snap(iid, name):
 PUBLIC_EXT = {".html", ".css", ".js", ".png", ".jpg", ".jpeg", ".svg", ".ico", ".webp"}
 
 
+@app.after_request
+def no_stale_pages(resp):
+    # Always re-check pages, scripts and styles so visitors never see an old version.
+    if request.path == "/" or request.path.endswith((".html", ".js", ".css")):
+        resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 @app.get("/")
 def home():
     return send_from_directory(BASE, "index.html")

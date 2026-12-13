@@ -235,7 +235,6 @@ function openJob(id, pane = "details") {
       <div class="jd-apply">${isLive(j) ? `<button class="jd-btn" type="button" id="goApply">Apply now</button>` : `<p class="closed-note">Applications for this role are closed.</p>`}</div>
       <h4 class="jd-h">Job Info</h4>
       <dl class="jd-info">
-        <div><dt>Job Identification</dt><dd>ZL-${JOBS.indexOf(j) + 101}</dd></div>
         <div><dt>Job Category</dt><dd>${esc(j.dept)}</dd></div>
         <div><dt>Posting Date</dt><dd>${postedDate(j)}</dd></div>
         <div><dt>${isLive(j) ? "Apply Before" : "Closed On"}</dt><dd>${closeDate}</dd></div>
