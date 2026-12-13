@@ -5,8 +5,9 @@ Run:   python server.py
 Site:  http://localhost:5000
 Admin: http://localhost:5000/admin   (password is printed in the console / stored in data/admin_password.txt)
 
-Stores data in data/zenithal.db (SQLite), resumes in data/resumes/ and interview
-camera snapshots in data/interviews/.
+Job applications and resumes are stored in MongoDB when MONGODB_URI is set (or saved in
+data/mongodb_uri.txt), otherwise in data/zenithal.db and data/resumes/. Contact messages,
+interviews and interview camera snapshots stay in data/ (see store.py).
 
 The online interview (interview.html) uses Claude: set ANTHROPIC_API_KEY before starting.
 """
@@ -19,7 +20,6 @@ import os
 import re
 import secrets
 import sqlite3
-import uuid
 from datetime import datetime
 from functools import wraps
 
@@ -27,6 +27,7 @@ from flask import (Flask, Response, abort, g, jsonify, request, send_file,
                    send_from_directory, session)
 
 import interviewer
+import store
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(BASE, "data")
@@ -121,6 +122,18 @@ with sqlite3.connect(DB_PATH) as _c:
     _c.executescript(SCHEMA)
 
 
+_uri = store.mongo_uri(DATA)
+_local_apps = store.SqliteApplications(DB_PATH, RESUMES)
+if _uri:
+    APPS = store.MongoApplications(_uri)
+    if _local_apps.count():
+        _n = APPS.import_from(_local_apps)
+        if _n:
+            print(f"  Copied {_n} existing application(s) from the local database to MongoDB.")
+else:
+    APPS = _local_apps
+
+
 def now():
     return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -131,7 +144,7 @@ def clean(value, limit=300):
 
 # ---------------------------------------------------------------- public API
 APPLY_REQUIRED = ["name", "email", "phone", "city", "college", "degree", "branch",
-                  "gradYear", "role", "startDate", "mode", "skills", "why"]
+                  "gradYear", "role", "startDate", "mode", "why"]
 
 
 @app.post("/api/apply")
@@ -150,24 +163,19 @@ def api_apply():
     if ext not in ALLOWED_RESUME:
         return jsonify(ok=False, error="Resume must be a PDF, DOC or DOCX file."), 400
 
-    stored = f"{uuid.uuid4().hex}{ext}"
-    file.save(os.path.join(RESUMES, stored))
     ref = "ZL-" + secrets.token_hex(3).upper()
-
-    db().execute(
-        """INSERT INTO applications (ref, created_at, name, email, phone, city, college, degree,
-           branch, grad_year, score, role_id, role_title, duration, start_date, mode, linkedin,
-           portfolio, skills, why, source, resume_file, resume_original)
-           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
-        (ref, now(), clean(f.get("name"), 120), clean(f.get("email"), 160), clean(f.get("phone"), 30),
-         clean(f.get("city"), 80), clean(f.get("college"), 200), clean(f.get("degree"), 60),
-         clean(f.get("branch"), 120), clean(f.get("gradYear"), 30), clean(f.get("score"), 30),
-         clean(f.get("role"), 40), clean(f.get("roleTitle"), 160), clean(f.get("duration"), 30),
-         clean(f.get("startDate"), 20), clean(f.get("mode"), 20), clean(f.get("linkedin"), 300),
-         clean(f.get("portfolio"), 300), clean(f.get("skills"), 500), clean(f.get("why"), 4000),
-         clean(f.get("source"), 60), stored, clean(file.filename, 200)),
-    )
-    db().commit()
+    APPS.add({
+        "ref": ref, "created_at": now(), "name": clean(f.get("name"), 120), "email": clean(f.get("email"), 160),
+        "phone": clean(f.get("phone"), 30), "city": clean(f.get("city"), 80), "college": clean(f.get("college"), 200),
+        "degree": clean(f.get("degree"), 60), "branch": clean(f.get("branch"), 120),
+        "grad_year": clean(f.get("gradYear"), 30), "score": clean(f.get("score"), 30),
+        "role_id": clean(f.get("role"), 40), "role_title": clean(f.get("roleTitle"), 160),
+        "duration": clean(f.get("duration"), 30), "start_date": clean(f.get("startDate"), 20),
+        "mode": clean(f.get("mode"), 20), "linkedin": clean(f.get("linkedin"), 300),
+        "portfolio": clean(f.get("portfolio"), 300), "skills": clean(f.get("skills"), 500),
+        "why": clean(f.get("why"), 4000), "source": clean(f.get("source"), 60),
+        "resume_original": clean(file.filename, 200),
+    }, file.read(), clean(file.filename, 200), file.mimetype or "")
     return jsonify(ok=True, ref=ref)
 
 
@@ -196,8 +204,7 @@ SERIOUS_FLAGS = {"tab_hidden", "window_blur", "fullscreen_exit", "camera_off", "
 
 
 def _iv_find_application(ref, email):
-    return db().execute("SELECT * FROM applications WHERE upper(ref)=? AND lower(email)=?",
-                        (ref.upper(), email.lower())).fetchone()
+    return APPS.find_by_ref_email(ref, email)
 
 
 def _iv_load(data):
@@ -225,10 +232,9 @@ def _iv_finish(row, status, reason=""):
         (status, reason or error, now(), json.dumps(evaluation) if evaluation else None,
          evaluation.get("overall") if evaluation else None,
          evaluation.get("recommendation") if evaluation else None, row["id"]))
-    if row["app_id"]:
-        db().execute("UPDATE applications SET status='Interview' WHERE id=? AND status IN ('New','Reviewed','Shortlisted')",
-                     (row["app_id"],))
     db().commit()
+    if row["app_id"]:
+        APPS.advance_status(row["app_id"], "Interview", ("New", "Reviewed", "Shortlisted"))
 
 
 @app.post("/api/interview/verify")
@@ -417,57 +423,46 @@ def admin_me():
 @app.get("/admin/api/applications")
 @admin_required
 def admin_applications():
-    rows = db().execute("SELECT * FROM applications ORDER BY id DESC").fetchall()
-    return jsonify(ok=True, statuses=STATUSES, items=[dict(r) for r in rows])
+    return jsonify(ok=True, statuses=STATUSES, storage=APPS.kind, items=APPS.all())
 
 
-@app.patch("/admin/api/applications/<int:app_id>")
+@app.patch("/admin/api/applications/<app_id>")
 @admin_required
 def admin_update_application(app_id):
     data = request.get_json(silent=True) or {}
-    fields, values = [], []
+    fields = {}
     if "status" in data:
         if data["status"] not in STATUSES:
             return jsonify(ok=False, error="Invalid status"), 400
-        fields.append("status=?"); values.append(data["status"])
+        fields["status"] = data["status"]
     if "notes" in data:
-        fields.append("notes=?"); values.append(clean(data["notes"], 4000))
+        fields["notes"] = clean(data["notes"], 4000)
     if not fields:
         return jsonify(ok=False, error="Nothing to update"), 400
-    values.append(app_id)
-    cur = db().execute(f"UPDATE applications SET {', '.join(fields)} WHERE id=?", values)
-    db().commit()
-    if cur.rowcount == 0:
+    if not APPS.update(app_id, fields):
         abort(404)
     return jsonify(ok=True)
 
 
-@app.delete("/admin/api/applications/<int:app_id>")
+@app.delete("/admin/api/applications/<app_id>")
 @admin_required
 def admin_delete_application(app_id):
-    row = db().execute("SELECT resume_file FROM applications WHERE id=?", (app_id,)).fetchone()
-    if not row:
+    if not APPS.delete(app_id):
         abort(404)
-    db().execute("DELETE FROM applications WHERE id=?", (app_id,))
-    db().commit()
-    path = os.path.join(RESUMES, row["resume_file"] or "")
-    if row["resume_file"] and os.path.isfile(path):
-        os.remove(path)
     return jsonify(ok=True)
 
 
-@app.get("/admin/resume/<int:app_id>")
+@app.get("/admin/resume/<app_id>")
 def admin_resume(app_id):
     if not session.get("admin"):
         abort(401)
-    row = db().execute("SELECT resume_file, resume_original FROM applications WHERE id=?", (app_id,)).fetchone()
-    if not row or not row["resume_file"]:
+    found = APPS.resume(app_id)
+    if not found:
         abort(404)
-    path = os.path.join(RESUMES, row["resume_file"])
-    if not os.path.isfile(path):
-        abort(404)
-    inline = request.args.get("view") == "1" and path.lower().endswith(".pdf")
-    return send_file(path, as_attachment=not inline, download_name=row["resume_original"] or row["resume_file"])
+    data, name = found
+    inline = request.args.get("view") == "1" and name.lower().endswith(".pdf")
+    return send_file(io.BytesIO(data), as_attachment=not inline, download_name=name,
+                     mimetype="application/pdf" if name.lower().endswith(".pdf") else None)
 
 
 @app.get("/admin/api/contacts")
@@ -492,13 +487,13 @@ def admin_update_contact(cid):
 def admin_export():
     if not session.get("admin"):
         abort(401)
-    rows = db().execute("SELECT * FROM applications ORDER BY id DESC").fetchall()
+    rows = APPS.all()
     buf = io.StringIO()
     w = csv.writer(buf)
-    cols = [c for c in rows[0].keys() if c != "resume_file"] if rows else ["ref"]
+    cols = store.APP_FIELDS
     w.writerow(cols)
     for r in rows:
-        w.writerow([r[c] for c in cols])
+        w.writerow([r.get(c, "") for c in cols])
     return Response("﻿" + buf.getvalue(), mimetype="text/csv",
                     headers={"Content-Disposition": "attachment; filename=applications.csv"})
 
@@ -571,6 +566,7 @@ if __name__ == "__main__":
     print("\n  Website : http://localhost:5000")
     print("  Admin   : http://localhost:5000/admin")
     print(f"  Password: {ADMIN_PASSWORD}   (saved in data/admin_password.txt)")
+    print(f"  Applications stored in: {APPS.kind}")
     print("  Interview: http://localhost:5000/interview.html"
           + ("" if os.environ.get("ANTHROPIC_API_KEY") else "   (set ANTHROPIC_API_KEY to enable the AI interviewer)"))
     print()

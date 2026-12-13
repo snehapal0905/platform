@@ -271,7 +271,7 @@ function renderApps() {
 }
 ["#q", "#fRole", "#fStatus"].forEach(s => $(s).addEventListener("input", renderApps));
 $("#clear").addEventListener("click", () => { $("#q").value = $("#fRole").value = $("#fStatus").value = ""; renderApps(); });
-$("#rows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) openApp(+tr.dataset.id); });
+$("#rows").addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) openApp(tr.dataset.id); });
 
 function openApp(id) {
   const a = APPS.find(x => x.id === id);
