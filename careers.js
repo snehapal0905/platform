@@ -190,8 +190,19 @@ aRole.innerHTML = `<option value="">Select position</option>` +
   JOBS.filter(isLive).map(j => `<option value="${j.id}">${esc(j.title)}</option>`).join("") +
   `<option value="general">General application</option>`;
 
-// Earliest start date = today
-$("#startDate").min = new Date().toISOString().split("T")[0];
+// Joining: a quick choice, or a specific date
+const joinWhen = $("#joinWhen"), joinDate = $("#joinDate");
+joinDate.min = new Date().toISOString().split("T")[0];
+function syncJoin() {
+  const custom = joinWhen.value === "date";
+  $("#joinDateField").hidden = !custom;
+  joinDate.required = custom;
+  $("#startDate").value = custom
+    ? (joinDate.value ? new Date(joinDate.value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : "")
+    : joinWhen.value;
+}
+joinWhen.addEventListener("change", syncJoin);
+joinDate.addEventListener("change", syncJoin);
 
 function showPane(name) {
   drawer.classList.toggle("on-apply", name === "apply");
@@ -349,7 +360,7 @@ async function submitApplication() {
     if (!res.ok || !out.ok) throw new Error(out.error || "Something went wrong. Please try again.");
     $("#refId").textContent = "Ref: " + out.ref;
     $("#interviewLink").href = "interview.html?ref=" + encodeURIComponent(out.ref);
-    form.reset();
+    form.reset(); syncJoin();
     form.hidden = true; $("#success").hidden = false;
     drawer.scrollTop = 0;
   } catch (err) {

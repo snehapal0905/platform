@@ -242,8 +242,18 @@
           <h4>Role preferences</h4>
           <div class="row">
             <label class="field"><span>Position <em>*</em></span><select name="role" id="aRole" required></select></label>
-            <label class="field"><span>Available from <em>*</em></span><input type="date" name="startDate" id="startDate" required></label>
+            <label class="field"><span>When can you join? <em>*</em></span>
+              <select id="joinWhen" required>
+                <option value="">Select</option>
+                <option>Immediately</option>
+                <option>Within 15 days</option>
+                <option>Within 1 month</option>
+                <option value="date">Pick a date</option>
+              </select>
+            </label>
           </div>
+          <label class="field" id="joinDateField" hidden><span>Joining date <em>*</em></span><input type="date" id="joinDate"></label>
+          <input type="hidden" name="startDate" id="startDate">
           <input type="hidden" name="mode" value="Remote">
 
           <h4>Profile &amp; resume</h4>
