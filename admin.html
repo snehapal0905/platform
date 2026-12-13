@@ -132,6 +132,7 @@
       <div class="top__r">
         <button class="btn" id="refresh" type="button">↻ Refresh</button>
         <a class="btn" href="/admin/export/applications.csv">⇩ Export CSV</a>
+        <a class="btn" href="/admin/email-preview" target="_blank">✉ Email preview</a>
         <button class="btn" id="logout" type="button">Log out</button>
       </div>
     </div>
@@ -148,7 +149,7 @@
         <div class="stat"><small>Last 7 days</small><strong id="sWeek">0</strong></div>
       </div>
       <div class="filters">
-        <input type="search" id="q" placeholder="Search name, email, college, skills or ref…">
+        <input type="search" id="q" placeholder="Search name, email, college or skills…">
         <select id="fRole"><option value="">All roles</option></select>
         <select id="fStatus"><option value="">All statuses</option></select>
         
@@ -256,7 +257,7 @@ function renderApps() {
   const list = APPS.filter(a =>
     (!$("#fRole").value || a.role_title === $("#fRole").value) &&
     (!$("#fStatus").value || a.status === $("#fStatus").value) &&
-    (!q || [a.name, a.email, a.college, a.skills, a.ref, a.city, a.branch].join(" ").toLowerCase().includes(q)));
+    (!q || [a.name, a.email, a.college, a.skills, a.city, a.branch].join(" ").toLowerCase().includes(q)));
   $("#shown").textContent = `Showing ${list.length} of ${APPS.length}`;
   $("#emptyApps").hidden = APPS.length > 0;
   $("#rows").innerHTML = list.map(a => `
@@ -276,7 +277,7 @@ $("#rows").addEventListener("click", e => { const tr = e.target.closest("tr"); i
 function openApp(id) {
   const a = APPS.find(x => x.id === id);
   if (!a) return;
-  $("#dRef").textContent = `${a.ref} · applied ${a.created_at}`;
+  $("#dRef").textContent = `Applied ${a.created_at}`;
   $("#dName").textContent = a.name;
   $("#dRole").textContent = a.role_title;
   const isPdf = /\.pdf$/i.test(a.resume_original || "");
@@ -354,7 +355,7 @@ function renderIvs() {
   $("#ivRows").innerHTML = IVS.map(v => `
     <tr data-iv="${v.id}">
       <td><strong>${esc((v.started_at || "").slice(0, 10))}</strong><small>${esc((v.started_at || "").slice(11, 16))}</small></td>
-      <td><strong>${esc(v.name)}</strong><small>${esc(v.ref)} · ${esc(v.email)}</small></td>
+      <td><strong>${esc(v.name)}</strong><small>${esc(v.email)}</small></td>
       <td>${esc(v.role_title)}</td>
       <td><span class="pill s-${esc(v.status.split(" ")[0])}">${esc(v.status)}</span></td>
       <td>${v.score != null ? `<strong>${v.score}/10</strong>` : "—"}</td>
@@ -366,7 +367,7 @@ $("#ivRows").addEventListener("click", e => { const tr = e.target.closest("tr");
 function openIv(id) {
   const v = IVS.find(x => x.id === id); if (!v) return;
   const ev = v.evaluation;
-  $("#dRef").textContent = `${v.ref} · interview ${v.started_at}${v.ended_at ? " – " + v.ended_at.slice(11) : ""}`;
+  $("#dRef").textContent = `Interview ${v.started_at}${v.ended_at ? " – " + v.ended_at.slice(11) : ""}`;
   $("#dName").textContent = v.name;
   $("#dRole").textContent = `${v.role_title} · ${v.status}`;
   const list = a => a && a.length ? `<ul class="pts">${a.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p>—</p>";

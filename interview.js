@@ -10,7 +10,7 @@ const SNAP_EVERY = 90e3;          // routine camera photo
 const FLAG_COOLDOWN = 6e3;        // same rule can't warn twice within this window
 
 const S = {
-  ref: "", email: "", name: "", roleId: "", roleTitle: "", total: 8, maxWarnings: 3,
+  invite: "", name: "", roleId: "", roleTitle: "", total: 8, maxWarnings: 3,
   id: null, token: null, stream: null, number: 0, question: "", stage: "intro",
   warnings: 0, live: false, busy: false, ended: false,
   timer: null, left: ANSWER_SECONDS, qStarted: 0, voice: true, lastFlag: {}, intervals: [],
@@ -26,26 +26,21 @@ async function post(url, body) {
 }
 const auth = extra => ({ id: S.id, token: S.token, ...extra });
 
-// ------------------------------------------------------------- 1. sign in
-const qs = new URLSearchParams(location.search);
-if (qs.get("ref")) $("#ref").value = qs.get("ref");
-
-$("#signinForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const ref = $("#ref").value.trim(), email = $("#email").value.trim();
-  if (!ref || !email) { $("#signinErr").textContent = "Enter your reference ID and email."; return; }
-  $("#signinBtn").disabled = true; $("#signinErr").textContent = "";
-  const out = await post("/api/interview/verify", { ref, email }).catch(() => ({ error: "Network error. Please try again." }));
-  $("#signinBtn").disabled = false;
-  if (!out.ok) { $("#signinErr").textContent = out.error || "Something went wrong."; return; }
-  Object.assign(S, { ref, email, name: out.name, roleId: out.roleId, roleTitle: out.roleTitle, total: out.total, maxWarnings: out.maxWarnings });
+// ------------------------------------------------------------- 1. open the link
+(async () => {
+  S.invite = new URLSearchParams(location.search).get("t") || "";
+  const fail = msg => { $("#linkTitle").textContent = "This link can't be used"; $("#linkText").textContent = msg; };
+  if (!S.invite) return fail("Please open the interview from the link in your confirmation email.");
+  const out = await post("/api/interview/verify", { invite: S.invite }).catch(() => ({ error: "Network error. Please refresh the page." }));
+  if (!out.ok) return fail(out.error || "Something went wrong.");
+  Object.assign(S, { name: out.name, roleId: out.roleId, roleTitle: out.roleTitle, total: out.total, maxWarnings: out.maxWarnings });
   $("#checkRole").textContent = S.roleTitle;
   $("#checkHello").textContent = `Hi ${S.name.split(" ")[0]}, before you begin`;
   $("#checkTotal").textContent = S.total;
   $("#ruleMax").textContent = S.maxWarnings;
   show("#vCheck");
   runChecks();
-});
+})();
 
 // ------------------------------------------------------------- 2. system check
 const sys = (k, state, text) => { const li = $(`#sysList [data-k="${k}"]`); li.className = state; li.querySelector("em").textContent = text; };
@@ -137,7 +132,7 @@ $("#startBtn").addEventListener("click", async () => {
   $("#answer").disabled = true; $("#submitBtn").disabled = true;
 
   const out = await post("/api/interview/start", {
-    ref: S.ref, email: S.email,
+    invite: S.invite,
     role: { dept: job.dept, about: job.about, skills: job.skills, tasks: job.tasks, reqs: job.reqs },
   }).catch(() => ({ error: "Network error. Please try again." }));
 
@@ -410,7 +405,7 @@ function finish(kind, reason = "") {
   const first = S.name.split(" ")[0];
   if (kind === "complete") {
     $("#doneTitle").textContent = "Interview complete";
-    $("#doneText").textContent = `Thank you, ${first}. Your answers have been submitted to the hiring team for ${S.roleTitle}. We'll email you about the next steps within 3–5 working days.`;
+    $("#doneText").textContent = `Thank you, ${first}. Your answers have been submitted to the hiring team for ${S.roleTitle}. We'll email you about the next steps within 1–3 working days.`;
   } else {
     $("#doneIc").textContent = "!"; $("#doneIc").classList.add("bad");
     $("#doneTitle").textContent = "Interview ended";

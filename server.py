@@ -27,6 +27,7 @@ from flask import (Flask, Response, abort, g, jsonify, request, send_file,
                    send_from_directory, session)
 
 import interviewer
+import mailer
 import store
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -132,6 +133,7 @@ if _uri:
             print(f"  Copied {_n} existing application(s) from the local database to MongoDB.")
 else:
     APPS = _local_apps
+MAIL = mailer.load_settings(DATA)
 
 
 def now():
@@ -163,9 +165,10 @@ def api_apply():
     if ext not in ALLOWED_RESUME:
         return jsonify(ok=False, error="Resume must be a PDF, DOC or DOCX file."), 400
 
-    ref = "ZL-" + secrets.token_hex(3).upper()
+    ref = "ZL-" + secrets.token_hex(3).upper()   # internal id, never shown
+    invite = secrets.token_urlsafe(24)           # secret part of the candidate's interview link
     APPS.add({
-        "ref": ref, "created_at": now(), "name": clean(f.get("name"), 120), "email": clean(f.get("email"), 160),
+        "ref": ref, "invite_token": invite, "created_at": now(), "name": clean(f.get("name"), 120), "email": clean(f.get("email"), 160),
         "phone": clean(f.get("phone"), 30), "city": clean(f.get("city"), 80), "college": clean(f.get("college"), 200),
         "degree": clean(f.get("degree"), 60), "branch": clean(f.get("branch"), 120),
         "grad_year": clean(f.get("gradYear"), 30), "score": clean(f.get("score"), 30),
@@ -176,7 +179,10 @@ def api_apply():
         "why": clean(f.get("why"), 4000), "source": clean(f.get("source"), 60),
         "resume_original": clean(file.filename, 200),
     }, file.read(), clean(file.filename, 200), file.mimetype or "")
-    return jsonify(ok=True, ref=ref)
+    interview_path = f"/interview.html?t={invite}"
+    mailer.send_application_email(MAIL, clean(f.get("email"), 160), clean(f.get("name"), 120),
+                                  clean(f.get("roleTitle"), 160) or "General application", interview_path)
+    return jsonify(ok=True, interviewUrl=interview_path)
 
 
 @app.post("/api/contact")
@@ -203,8 +209,21 @@ SERIOUS_FLAGS = {"tab_hidden", "window_blur", "fullscreen_exit", "camera_off", "
                  "no_face", "multiple_faces", "mic_off", "multi_screen", "paste", "devtools"}
 
 
-def _iv_find_application(ref, email):
-    return APPS.find_by_ref_email(ref, email)
+INVITE_HOURS = 24
+
+
+def _iv_application(token):
+    """(application, error message) for an interview link."""
+    app_row = APPS.find_by_token(clean(token, 100))
+    if not app_row:
+        return None, "This interview link is not valid. Please use the link from your confirmation email."
+    try:
+        age = datetime.now() - datetime.strptime(app_row["created_at"], "%Y-%m-%d %H:%M:%S")
+    except ValueError:
+        age = None
+    if age is not None and age.total_seconds() > INVITE_HOURS * 3600:
+        return None, f"This interview link has expired. Interviews must be taken within {INVITE_HOURS} hours of applying."
+    return app_row, ""
 
 
 def _iv_load(data):
@@ -240,10 +259,9 @@ def _iv_finish(row, status, reason=""):
 @app.post("/api/interview/verify")
 def iv_verify():
     data = request.get_json(silent=True) or {}
-    ref, email = clean(data.get("ref"), 20), clean(data.get("email"), 160)
-    app_row = _iv_find_application(ref, email) if ref and email else None
+    app_row, err = _iv_application(data.get("invite"))
     if not app_row:
-        return jsonify(ok=False, error="We couldn't find an application with that reference ID and email."), 404
+        return jsonify(ok=False, error=err), 404
     done = db().execute("SELECT status FROM interviews WHERE app_id=? ORDER BY id DESC LIMIT 1",
                         (app_row["id"],)).fetchone()
     if done:
@@ -255,10 +273,9 @@ def iv_verify():
 @app.post("/api/interview/start")
 def iv_start():
     data = request.get_json(silent=True) or {}
-    ref, email = clean(data.get("ref"), 20), clean(data.get("email"), 160)
-    app_row = _iv_find_application(ref, email) if ref and email else None
+    app_row, err = _iv_application(data.get("invite"))
     if not app_row:
-        return jsonify(ok=False, error="Application not found."), 404
+        return jsonify(ok=False, error=err), 404
     if db().execute("SELECT 1 FROM interviews WHERE app_id=?", (app_row["id"],)).fetchone():
         return jsonify(ok=False, error="An interview has already been taken for this application."), 409
 
@@ -483,6 +500,17 @@ def admin_update_contact(cid):
     return jsonify(ok=True)
 
 
+@app.get("/admin/email-preview")
+def admin_email_preview():
+    """What a candidate receives right after applying (sample data)."""
+    if not session.get("admin"):
+        abort(401)
+    site = MAIL["site_url"] if MAIL else request.host_url
+    _subject, _text, body = mailer.application_email("Priya", "Frontend Developer",
+                                                     site.rstrip("/") + "/interview.html?t=sample")
+    return Response(body, mimetype="text/html")
+
+
 @app.get("/admin/export/applications.csv")
 def admin_export():
     if not session.get("admin"):
@@ -490,7 +518,7 @@ def admin_export():
     rows = APPS.all()
     buf = io.StringIO()
     w = csv.writer(buf)
-    cols = store.APP_FIELDS
+    cols = [c for c in store.APP_FIELDS if c != "ref"]
     w.writerow(cols)
     for r in rows:
         w.writerow([r.get(c, "") for c in cols])
@@ -567,6 +595,7 @@ if __name__ == "__main__":
     print("  Admin   : http://localhost:5000/admin")
     print(f"  Password: {ADMIN_PASSWORD}   (saved in data/admin_password.txt)")
     print(f"  Applications stored in: {APPS.kind}")
+    print("  Application emails: " + ("on, from " + MAIL["from_email"] if MAIL else "off (add data/mail.json to turn on)"))
     print("  Interview: http://localhost:5000/interview.html"
           + ("" if os.environ.get("ANTHROPIC_API_KEY") else "   (set ANTHROPIC_API_KEY to enable the AI interviewer)"))
     print()

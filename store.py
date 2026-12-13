@@ -40,6 +40,7 @@ class MongoApplications:
         self.files = GridFSBucket(db, bucket_name="resumes")
         self.col.create_index("ref", unique=True)
         self.col.create_index([("email", 1)])
+        self.col.create_index("invite_token", sparse=True)
 
     def _out(self, doc):
         d = {k: doc.get(k, "") for k in APP_FIELDS}
@@ -59,11 +60,16 @@ class MongoApplications:
         file_id = self.files.upload_from_stream(resume_name, resume_bytes,
                                                 metadata={"ref": fields["ref"], "contentType": content_type})
         doc = {k: fields.get(k, "") for k in APP_FIELDS}
-        doc.update(status=fields.get("status") or "New", notes=fields.get("notes", ""), resume_file_id=file_id)
+        doc.update(status=fields.get("status") or "New", notes=fields.get("notes", ""), resume_file_id=file_id,
+                   invite_token=fields.get("invite_token") or None)
         self.col.insert_one(doc)
 
     def all(self):
-        return [self._out(d) for d in self.col.find({}, {"resume_file_id": 0}).sort("_id", self._desc)]
+        return [self._out(d) for d in self.col.find({}, {"resume_file_id": 0, "invite_token": 0}).sort("_id", self._desc)]
+
+    def find_by_token(self, token):
+        doc = self.col.find_one({"invite_token": token}) if token else None
+        return self._out(doc) if doc else None
 
     def find_by_ref_email(self, ref, email):
         import re
@@ -118,6 +124,10 @@ class SqliteApplications:
 
     def __init__(self, db_path, resumes_dir):
         self.db_path, self.resumes = db_path, resumes_dir
+        with self._conn() as c:
+            cols = [r[1] for r in c.execute("PRAGMA table_info(applications)")]
+            if "invite_token" not in cols:
+                c.execute("ALTER TABLE applications ADD COLUMN invite_token TEXT")
 
     def _conn(self):
         c = sqlite3.connect(self.db_path)
@@ -139,7 +149,7 @@ class SqliteApplications:
         stored = f"{uuid.uuid4().hex}{ext}"
         with open(os.path.join(self.resumes, stored), "wb") as f:
             f.write(resume_bytes)
-        cols = [k for k in APP_FIELDS if k not in ("status", "notes")] + ["resume_file"]
+        cols = [k for k in APP_FIELDS if k not in ("status", "notes")] + ["invite_token", "resume_file"]
         vals = [fields.get(k, "") for k in cols[:-1]] + [stored]
         with self._conn() as c:
             c.execute(f"INSERT INTO applications ({', '.join(cols)}) VALUES ({', '.join('?' * len(cols))})", vals)
@@ -147,6 +157,13 @@ class SqliteApplications:
     def all(self):
         with self._conn() as c:
             return [self._out(r) for r in c.execute("SELECT * FROM applications ORDER BY id DESC")]
+
+    def find_by_token(self, token):
+        if not token:
+            return None
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM applications WHERE invite_token=?", (token,)).fetchone()
+        return self._out(r) if r else None
 
     def find_by_ref_email(self, ref, email):
         with self._conn() as c:

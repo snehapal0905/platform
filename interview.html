@@ -23,18 +23,12 @@
   </div>
 </header>
 
-<!-- 1. Sign in -->
+<!-- 1. Opening the interview link -->
 <main class="stage" id="vSignin">
   <section class="panel panel--narrow">
     <p class="eyebrow">Online interview</p>
-    <h1>Sign in to your interview</h1>
-    <p class="lead">Use the reference ID from your application and the email you applied with.</p>
-    <form id="signinForm" novalidate>
-      <label>Reference ID<input id="ref" name="ref" placeholder="ZL-XXXXXX" autocomplete="off" required></label>
-      <label>Email<input id="email" name="email" type="email" placeholder="you@example.com" autocomplete="email" required></label>
-      <p class="err" id="signinErr" role="alert"></p>
-      <button class="btn" type="submit" id="signinBtn">Continue</button>
-    </form>
+    <h1 id="linkTitle">Opening your interview</h1>
+    <p class="lead" id="linkText">One moment.</p>
   </section>
 </main>
 

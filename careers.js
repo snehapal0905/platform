@@ -355,8 +355,7 @@ async function submitApplication() {
     const res = await fetch("/api/apply", { method: "POST", body: fd });
     const out = await res.json().catch(() => ({}));
     if (!res.ok || !out.ok) throw new Error(out.error || "Something went wrong. Please try again.");
-    $("#refId").textContent = "Ref: " + out.ref;
-    $("#interviewLink").href = "interview.html?ref=" + encodeURIComponent(out.ref);
+    $("#interviewLink").href = out.interviewUrl;
     form.reset(); syncJoin();
     form.hidden = true; $("#success").hidden = false;
     drawer.scrollTop = 0;
