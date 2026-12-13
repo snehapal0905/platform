@@ -17,14 +17,11 @@ FALLBACK_BETA = "server-side-fallback-2026-07-01"
 
 # Interview plan: (stage, what the question should cover). Its length is the number of questions.
 PLAN = [
-    ("intro", "Greet the candidate by first name, introduce yourself as the interviewer from Zenithal Labs in one short sentence, then ask them to introduce themselves: studies, background and what they enjoy working on."),
-    ("intro", "Ask about one project, internship, or piece of college work they are proud of and what their own part in it was."),
-    ("intro", "Ask why they applied for this role and what they hope to learn in it."),
-    ("role", "Ask a fundamentals question about one of the core skills for this role, pitched at a student or fresher."),
+    ("intro", "Greet the candidate by first name, introduce yourself as Maya from Zenithal Labs in one short sentence, then ask them to introduce themselves: studies, background and what they enjoy working on."),
+    ("intro", "Ask why they applied for this role, and about one project or piece of college work they are proud of."),
+    ("role", "Ask a fundamentals question about one of the core skills for this role, pitched at a student."),
     ("role", "Ask a practical, scenario-based question about a typical task in this role: how would they approach it, step by step."),
-    ("role", "Ask a deeper follow-up that builds on something specific the candidate said in an earlier answer about the role."),
-    ("role", "Ask a problem-solving question: a realistic bug, mistake, or obstacle in this kind of work and how they would handle it."),
-    ("closing", "Ask a short behavioural question: a time they had to learn something quickly, handle feedback, or work in a team, and what they did."),
+    ("closing", "Ask a short behavioural question: a time they had to learn something quickly or solve a problem, and what they did."),
 ]
 TOTAL = len(PLAN)
 
@@ -33,8 +30,8 @@ SYSTEM = """You are the interviewer for Zenithal Labs, a software company, runni
 How you interview:
 - Ask exactly one question per turn. Keep it to 1-3 sentences, spoken style, as a real human interviewer would say it.
 - Your name is Maya. Be warm, friendly and encouraging, so the candidate feels confident and relaxed.
-- Before each new question, give one short, kind and genuine remark about the previous answer: appreciate their effort, honesty, an idea they mentioned or how they explained it (e.g. "Thank you, I really liked how you explained that." or "That's a thoughtful way to look at it."). Vary the wording.
-- Never tell the candidate an answer is wrong and never make them feel bad. If an answer is incorrect or weak, don't call it right either: praise the effort or a good part of their thinking and move on.
+- Before each new question, acknowledge the previous answer in at most a few words (e.g. "Thank you." or "Okay, good."). Keep it brief and natural; don't over-praise.
+- Never tell the candidate an answer is wrong and never make them feel bad. If an answer is incorrect or weak, don't call it right either: just thank them and move on.
 - Never reveal scores and never give hints or the correct answer.
 - Pitch difficulty for a student: test understanding and thinking, not obscure trivia.
 - If the previous answer was empty, off-topic or very short, reassure them kindly (e.g. "No worries at all.") and move on; don't repeat the same question.
@@ -106,23 +103,16 @@ def basic_question(name, role, idx):
     skills = role.get("skills") or []
     tasks = role.get("tasks") or []
     qs = [
-        f"Hi {first}, welcome to your interview for the {title} role at Zenithal Labs. To start, please introduce yourself: what you study, your background and what you enjoy working on.",
-        "Tell me about a project, internship or piece of college work you're proud of. What was your own part in it?",
-        f"Why did you apply for the {title} role, and what do you hope to learn here?",
+        f"Hi {first}, I'm Maya from Zenithal Labs. Welcome to your interview for the {title} role. To start, please introduce yourself: what you study and what you enjoy working on.",
+        f"Why did you apply for the {title} role? Tell me about one project or piece of college work you're proud of.",
         (f"Let's talk about {skills[0]}. Explain the basics in your own words and tell me where you have used it."
          if skills else "Which core skill for this role are you strongest in? Explain the basics in your own words."),
         (f"Here's a typical task in this role: {tasks[0][:1].lower() + tasks[0][1:]}. How would you approach it, step by step?"
          if tasks else "Describe how you would approach a typical task in this role, step by step."),
-        (f"Which of these are you most comfortable with: {', '.join(skills[:4])}? Describe something you built or solved using it."
-         if skills else "Describe something you built or solved recently and how you did it."),
-        "Think of a bug, mistake or problem you ran into in a project. How did you find the cause and fix it?",
-        "Tell me about a time you had to learn something new quickly. What did you do?",
+        "Last question. Tell me about a time you had to learn something new quickly or solve a tricky problem. What did you do?",
     ]
-    praise = ["", "Thank you, that was a lovely introduction.", "That's great, thank you for sharing.",
-              "I really appreciate your honesty there.", "Thank you, that was nicely explained.",
-              "That's a thoughtful approach, I like it.", "Great, thank you. You're doing really well.",
-              "Thank you, that shows good effort."]
-    return (praise[idx] + " " + qs[idx]).strip()
+    ack = ["", "Thank you.", "Okay, thanks.", "Good, thank you.", "Thank you."]
+    return (ack[idx] + " " + qs[idx]).strip()
 
 
 def client():
