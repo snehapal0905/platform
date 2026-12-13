@@ -8,6 +8,7 @@ evaluation for the hiring team.
 Credentials: set ANTHROPIC_API_KEY (or sign in once with `ant auth login`).
 """
 import json
+import os
 
 import anthropic
 
@@ -90,6 +91,33 @@ class InterviewerError(Exception):
 _client = None
 
 
+def ai_enabled():
+    """True when Claude credentials are available; otherwise the basic question set is used."""
+    return bool(os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN"))
+
+
+def basic_question(name, role, idx):
+    """Fixed questions used when the AI interviewer is not configured."""
+    first = (name or "").split()[0] if name else "there"
+    title = role.get("title") or "this"
+    skills = role.get("skills") or []
+    tasks = role.get("tasks") or []
+    qs = [
+        f"Hi {first}, welcome to your interview for the {title} role at Zenithal Labs. To start, please introduce yourself: what you study, your background and what you enjoy working on.",
+        "Tell me about a project, internship or piece of college work you're proud of. What was your own part in it?",
+        f"Why did you apply for the {title} role, and what do you hope to learn here?",
+        (f"Let's talk about {skills[0]}. Explain the basics in your own words and tell me where you have used it."
+         if skills else "Which core skill for this role are you strongest in? Explain the basics in your own words."),
+        (f"Here's a typical task in this role: {tasks[0][:1].lower() + tasks[0][1:]}. How would you approach it, step by step?"
+         if tasks else "Describe how you would approach a typical task in this role, step by step."),
+        (f"Which of these are you most comfortable with: {', '.join(skills[:4])}? Describe something you built or solved using it."
+         if skills else "Describe something you built or solved recently and how you did it."),
+        "Think of a bug, mistake or problem you ran into in a project. How did you find the cause and fix it?",
+        "Tell me about a time you had to learn something new quickly. What did you do?",
+    ]
+    return qs[idx]
+
+
 def client():
     global _client
     if _client is None:
@@ -148,6 +176,8 @@ def next_question(name, role, transcript):
     """Ask question number len(transcript) of the plan."""
     idx = len(transcript)
     stage, brief = PLAN[idx]
+    if not ai_enabled():
+        return basic_question(name, role, idx), stage
     note = (f"Ask question {idx + 1} of {TOTAL} (stage: {stage}). {brief}"
             + (" This is the final question; don't say goodbye yet." if idx == TOTAL - 1 else ""))
     out = _call(
@@ -163,6 +193,8 @@ def next_question(name, role, transcript):
 
 
 def evaluate(name, role, transcript, flags, ended_early):
+    if not ai_enabled():
+        raise InterviewerError("No AI evaluation: the AI interviewer is not configured, so basic questions were used.")
     lines = []
     for i, t in enumerate(transcript, 1):
         lines.append(f"Q{i} ({t.get('stage', '')}): {t['question']}\n"

@@ -500,6 +500,25 @@ def admin_update_contact(cid):
     return jsonify(ok=True)
 
 
+@app.get("/admin/try-interview")
+def admin_try_interview():
+    """Create a test application and open its interview, so the team can try the flow."""
+    if not session.get("admin"):
+        abort(401)
+    from flask import redirect
+    jobs = {"fe": "Frontend Developer"}
+    role_id = clean(request.args.get("role"), 40) or "fe"
+    invite = secrets.token_urlsafe(24)
+    APPS.add({
+        "ref": "ZL-" + secrets.token_hex(3).upper(), "invite_token": invite, "created_at": now(),
+        "name": "Test Candidate", "email": "test@example.com", "role_id": role_id,
+        "role_title": clean(request.args.get("title"), 160) or jobs.get(role_id, role_id),
+        "why": "Test interview started from the admin panel.", "source": "Admin test",
+        "resume_original": "test.txt",
+    }, b"Test application created from the admin panel.", "test.txt", "text/plain")
+    return redirect(f"/interview.html?t={invite}")
+
+
 @app.get("/admin/email-preview")
 def admin_email_preview():
     """What a candidate receives right after applying (sample data)."""
