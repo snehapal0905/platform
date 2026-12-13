@@ -54,7 +54,7 @@ What happens next
 
 1. Online interview (within {INTERVIEW_HOURS} hours)
    Please take your online interview within {INTERVIEW_HOURS} hours of applying; after that the link expires.
-   It takes about 15 minutes. You'll need a laptop or computer with a working camera and microphone.
+   It takes about 10 minutes. You'll need a laptop or computer with a working camera and microphone.
 
    Take interview now: {interview_link}
 
@@ -90,7 +90,7 @@ Zenithal Labs
     <tr><td style="padding:0 36px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">
       {step(1, f"Online interview (within {INTERVIEW_HOURS} hours)",
             f"Please take your online interview within {INTERVIEW_HOURS} hours of applying; after that the link expires. "
-            "It takes about 15 minutes. You'll need a laptop or computer with a working camera and microphone.")}
+            "It takes about 10 minutes. You'll need a laptop or computer with a working camera and microphone.")}
       <tr><td style="padding:0 0 26px 34px">
         <a href="{e(interview_link)}" style="display:inline-block;background:#2b2b2a;color:#ffffff;text-decoration:none;font:600 13px Arial,sans-serif;letter-spacing:1px;text-transform:uppercase;padding:14px 26px">Take interview now</a>
       </td></tr>
